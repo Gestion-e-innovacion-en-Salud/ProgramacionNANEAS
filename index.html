@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Programación NANEAS APS</title>
+<meta name="claude:search" content="Calculadora web de programación operativa para el programa NANEAS en atención primaria. Cada establecimiento tiene su pestaña: ingresa su catastro por complejidad y tiempos de traslado, y la matriz calcula las horas anuales por prestación y estamento según rendimiento, concentración y cobertura. Incluye gestión, intersector, talleres, consolidado del Servicio y exportación a Excel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1726);--ink:light-dark(#1b2a3d,#e3ebf5);--mut:light-dark(#4f627a,#9fb2c9);--band:light-dark(#1f3a5f,#0f2038);--teal:light-dark(#3e7cb1,#7fb2e0);--och:light-dark(#e4572e,#f08a6a);--ochs:light-dark(#fde6df,#3d2017);--line:light-dark(#d6e0ec,#263a55);--soft:light-dark(#eef3f9,#15243a);--rust:light-dark(#c2410c,#f59e7a);--kpb:light-dark(#284873,#18304f);--kpl:light-dark(#3b5c88,#2b4669);--hs:#c6d6ea;--onoch:light-dark(#fff,#2a0f06);--cge:light-dark(#1f3a5f,#c6d6ea)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Roboto,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Roboto,system-ui,sans-serif;font-weight:700;line-height:1.1;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 14px;min-height:40px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--och);outline-offset:1px}
+.wrap{max-width:1440px;margin:0 auto;padding:0 18px}.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#f1f6f4;padding:26px 0 0}
+header h1{font-size:clamp(28px,4vw,44px)}
+header p{margin:6px 0 0;color:var(--hs);max-width:80ch}
+.cite{font-size:14px;margin-top:12px!important;padding:10px 14px;border-left:3px solid var(--och);background:rgba(255,255,255,.06);border-radius:4px}
+.cite a{color:#fff}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--kpl);margin-top:22px;border-radius:12px 12px 0 0;overflow:hidden}
+.kp div{background:var(--kpb);padding:14px 16px}
+.kp b{display:block;font:700 clamp(24px,3vw,34px)/1.1 Roboto,sans-serif;color:#fff}
+.kp span{font-size:13px;color:var(--hs)}
+.kp .bad b{color:#f2b766}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:-6px;padding-bottom:4px}
+.tools button{background:transparent;color:#f1f6f4;border-color:var(--kpl)}
+.tools button.pri{background:var(--och);border-color:var(--och);color:var(--onoch);font-weight:700}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:0}
+nav button{flex:none;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:10px 12px;color:var(--mut)}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--och);font-weight:700}
+nav button.add{color:var(--teal);font-weight:700}
+</style>
+<header>
+ <div class="wrap">
+  <div class="tools"><button id="bExp" class="pri">Exportar y respaldar</button><button id="bHow">Cómo se calcula</button></div>
+  <h1>Programación operativa NANEAS en APS</h1>
+  <p id="sub">Calculadora de horas por prestación, estamento y establecimiento.</p>
+  <p class="cite"><b>Cómo citar:</b> Martínez-Santana, D. (2026). <i>Programación NANEAS APS</i> [Calculadora web]. https://claude.ai/artifact/485t1XFBedjJWMtrvMVjMj. Licencia <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es">CC BY-NC-ND 4.0</a>.<br><b>Más información, mejoras y sugerencias:</b> <a href="mailto:dcmartin@uc.cl">dcmartin@uc.cl</a></p>
+  <div class="kp" id="kp"></div>
+ </div>
+</header>
+<nav><div class="wrap" id="tabs" role="tablist"></div></nav>
+
+<style>
+main{padding:18px 0 40px}
+.note{background:var(--ochs);border-left:4px solid var(--och);padding:10px 14px;border-radius:6px;margin:0 0 14px;font-size:15px}
+.note.ok{background:var(--soft);border-left-color:var(--teal)}
+details.blk{border:1px solid var(--line);border-radius:12px;margin:0 0 14px;background:var(--bg)}
+details.blk>summary{cursor:pointer;padding:14px 18px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;list-style:none}
+details.blk>summary::-webkit-details-marker{display:none}
+details.blk>summary h2{font-size:22px}
+details.blk>summary::before{content:"▸";color:var(--teal);font-size:18px}
+details.blk[open]>summary::before{content:"▾"}
+.sm{font-size:14px;color:var(--mut)}
+.in{padding:0 18px 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px 14px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
+input,select{border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:7px 8px;min-height:38px;font-size:16px}
+input[type=number]{width:100%;text-align:right}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--teal)}
+.need{background:var(--ochs);border-color:var(--och)}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:6px 6px;vertical-align:middle;text-align:left}
+th{font-size:13px;color:var(--mut);font-weight:700;background:var(--soft);position:sticky;top:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.h{font-weight:700}
+</style>
+<main><div class="wrap" id="view"></div></main>
+
+<style>
+.mx{table-layout:fixed;min-width:980px;margin-bottom:6px}
+.mx th{font-size:12px;line-height:1.2;white-space:normal;padding:6px 4px;vertical-align:bottom}
+.mx td{padding:5px 4px;font-size:14px}
+.mx td input[type=number]{width:100%;padding:5px 4px;font-size:15px;min-height:34px;-moz-appearance:textfield}
+.mx td input[type=number]::-webkit-inner-spin-button,.mx td input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.mx td select{width:100%;padding:5px 4px;font-size:14px;min-height:34px}
+.mx td input.tx{width:100%;font-weight:500;min-height:34px;padding:5px 6px}
+.mx td.pc .pl{margin-top:4px;max-width:220px}
+.mx td.pc .src{font-size:12px;line-height:1.3;color:var(--mut);margin-top:3px}
+.mx td.c{text-align:center}
+.mx td .sm{font-size:11px;white-space:nowrap}
+.st th{font-size:12px;line-height:1.2;vertical-align:bottom;padding:6px 4px}
+.st td{padding:5px 4px;font-size:14px}
+.mx tr.sec td{background:var(--soft);font-weight:700;padding:10px 6px}
+.mx tr.sec small{font-weight:400;color:var(--mut)}
+.chip{display:inline-block;font-size:11px;font-weight:700;border-radius:20px;padding:1px 8px;margin-right:4px}
+.chip.N{background:var(--teal);color:var(--bg)}.chip.L{background:var(--och);color:var(--onoch)}
+.del{border:0;min-height:32px;padding:2px 8px;color:var(--mut)}
+.addr{font-size:14px;min-height:34px;padding:4px 10px;color:var(--teal);font-weight:700}
+.bars{display:grid;gap:8px;margin:14px 0}
+.bar{display:grid;grid-template-columns:minmax(120px,190px) 1fr 70px;gap:10px;align-items:center;font-size:14px}
+.bar .t{display:flex;height:22px;border-radius:4px;overflow:hidden;background:var(--soft)}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut)}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.pos{color:var(--rust);font-weight:700}.neg{color:var(--teal);font-weight:700}
+</style>
+
+<style>
+.dlg{position:fixed;inset:0;background:rgba(5,20,22,.55);display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:20;overflow:auto}
+.dlg.on{display:flex}
+.box{background:var(--bg);border-radius:14px;max-width:760px;width:100%;padding:22px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.box h2{font-size:24px;margin-bottom:10px}
+.box h3{font-size:17px;margin:16px 0 6px}
+.box .row{display:flex;flex-wrap:wrap;gap:8px}
+.box textarea{width:100%;height:150px;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--soft);color:var(--ink)}
+.box .x{float:right}
+footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14px;color:var(--mut)}
+footer h2{font-size:18px;color:var(--ink);margin-bottom:8px}
+footer li{margin-bottom:4px}
+</style>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true"><div class="box" id="dbox"></div></div>
+
+<footer><div class="wrap">
+ <h2>Fuentes y tipo de valor</h2>
+ <p><span class="chip N">Norma</span> valor tomado de una tabla ministerial (paráfrasis del documento). <span class="chip L">Propuesta local</span> cobertura, concentración o rendimiento propuestos como punto de partida (interpretación técnica); cada equipo debe ajustarlos. Los tiempos de traslado los completa cada establecimiento según su territorio.</p>
+ <ul>
+  <li>MINSAL (2022). Orientación Técnica para el manejo integral de niños, niñas y adolescentes con necesidades especiales de atención en salud (NANEAS). Res. Ex. N° 217. Tablas 4, 8, 13, 14 y 15; §3.7.2 Visita domiciliaria.</li>
+  <li>MINSAL (2021). Norma Técnica para la Supervisión de Salud Integral de Niños y Niñas de 0 a 9 años en la APS. §3.3.4 Control de ingreso NANEAS.</li>
+  <li>MINSAL (2022). Criterios Técnicos de Programación de Atención Ambulatoria (fuente de la Tabla 4 de la OT).</li>
+  <li>MINSAL (2025). Marco Operativo de la Estrategia de Cuidado Integral Centrado en las Personas (ECICEP). Cap. 4, Tabla 10 y ejercicio de programación operativa (220 días; jornada = h/día ÷ 8,05).</li>
+  <li>MINSAL (2018). Visita Domiciliaria Integral. Orientaciones técnicas en el marco del MAIS. Res. Ex. N° 403.</li>
+  <li>MINSAL (2026). Orientaciones metodológicas de salud comunitaria y recomendaciones para la acción desde el modelo de activos en salud.</li>
+  <li>MINSAL, Subsecretaría de Redes Asistenciales (2026). Orientaciones para la Planificación y Programación en Red 2027. <a href="https://www.minsal.cl/orientaciones-para-la-planificacion/">minsal.cl</a></li>
+ </ul>
+ <p>Los datos que ingresas se guardan solo en este navegador. Descarga o copia un respaldo antes de cerrar.</p>
+ <p>© 2026 Dayann Martínez-Santana. Esta obra está bajo una licencia <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es">Creative Commons Atribución-NoComercial-SinDerivadas 4.0 Internacional (CC BY-NC-ND 4.0)</a>. Puede copiarse y compartirse citando a la autora, sin fines comerciales y sin distribuir versiones modificadas. Más información, mejoras y sugerencias: dcmartin@uc.cl</p>
+</div></footer>
+
+<script>
+{
+const EST=['Médico/a','Enfermero/a','Matrón/a','Nutricionista','Trabajador/a social','Psicólogo/a','Kinesiólogo/a','Terapeuta ocupacional','Fonoaudiólogo/a','Odontólogo/a','Técnico/a en odontología','TENS','Educador/a de párvulos','Facilitador/a intercultural','Administrativo/a SOME','Conductor/a'];
+const SECS=[
+ {id:'s1',k:'p',c:'at',t:'1. Ingreso integral',d:'Población: ingresos nuevos esperados en el año. OT Tabla 8.'},
+ {id:'s2',k:'p',c:'at',t:'2. Controles de salud (frecuencia mínima)',d:'Tablas 13 y 14 de la OT. Aplican a todos los niveles de complejidad.'},
+ {id:'s3',k:'p',c:'at',t:'3. Seguimiento según complejidad',d:'Concentración local más alta para mediana y alta complejidad.'},
+ {id:'s4',k:'p',c:'fu',t:'4. Atención fuera del establecimiento',d:'Se programa la ejecución; traslado y registro se suman aparte (OT §3.7.2).'},
+ {id:'s5',k:'p',c:'ge',t:'5. Coordinación del cuidado y gestión de caso',d:'Rendimientos de la Tabla 4 de la OT.'},
+ {id:'s6',k:'e',c:'ge',t:'6. Gestión del programa',d:'Horas = n° de eventos × (duración × personas + preparación).'},
+ {id:'s7',k:'e',c:'in',t:'7. Trabajo intersectorial y con otros actores',d:'Salud, educación, niñez, desarrollo social y comunidad.'},
+ {id:'s8',k:'e',c:'ed',t:'8. Talleres y educación grupal',d:'Filas genéricas: completar nombre, sesiones, facilitadores y preparación.'},
+ {id:'s9',k:'e',c:'ca',t:'9. Capacitación del equipo',d:'Horas de formación por estamento.'}];
+const SEC=Object.fromEntries(SECS.map(s=>[s.id,s]));
+const CATS=[['at','Atención en establecimiento','var(--teal)','Atención establec.'],['fu','Atención fuera','#9cc3e6','Atención fuera'],['tr','Traslado y registro externo','var(--och)','Traslado y registro'],['ge','Coordinación y gestión','var(--cge)','Coord. y gestión'],['in','Intersector','#8e5aa8','Intersector'],['ed','Talleres y educación','#e9b567','Talleres'],['ca','Capacitación','#8a9a97','Capacitación']];
+const TR={L0:'< 12 meses',L1:'12–23 meses',L2:'2–9 años',L3:'10–19 años',INF:'0–9 años',ALL:'Todos 0–19'};
+const CX={t:'todas',b:'baja',m:'mediana',a:'alta'};
+const GR=[];for(const t in TR)for(const c in CX)GR.push([t+'|'+c,TR[t]+' · '+CX[c]]);
+GR.push(['ING_INF','Ingresos nuevos 0–9'],['ING_ADO','Ingresos nuevos 10–19'],['ING_ALL','Ingresos nuevos 0–19'],['CUID','Cuidadores/as principales'],['MAN','Población manual']);
+const GRL=Object.fromEntries(GR);
+const KEY='naneas-prog-v1';
+const uid=()=>'r'+Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:0};
+const f1=n=>(Math.round(n*10)/10).toLocaleString('es-CL',{maximumFractionDigits:1});
+const f0=n=>Math.round(n).toLocaleString('es-CL');
+const f2=n=>(Math.round(n*100)/100).toLocaleString('es-CL',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fx=n=>String(Math.round(n*100)/100).replace('.',',');
+
+/* ---------- catálogo ---------- */
+function catalog(){
+ const R=[];
+ const p=(sec,a,e,g,cob,conc,rend,src,k,o={})=>R.push({sec,t:'p',a,e,g,cob,conc,rend,fu:!!o.fu,tr:0,rg:o.fu?15:0,vh:!!o.vh,src,k,std:o.std,add:o.add,pm:0});
+ const ev=(sec,a,e,n,d,pp,pr,src,k,o={})=>R.push({sec,t:'e',a,e,n,d,p:pp,pr,fu:!!o.fu,tr:0,rg:o.fu?15:0,vh:!!o.vh,src,k});
+ const EC='Marco Operativo ECICEP 2025, Tabla 10',T4='OT NANEAS 2022, Tabla 4',T8='OT NANEAS 2022, Tabla 8',T13='OT NANEAS 2022, Tabla 13',T14='OT NANEAS 2022, Tabla 14',T15='OT NANEAS 2022, Tabla 15',VDI='OT NANEAS 2022, §3.7.2',L='Propuesta local (ajustar)';
+ const rl=t=>'Rend.: '+t+' · cob./conc.: propuesta local';
+ // 1 ingreso
+ p('s1','Ingreso integral 0–9 años (dupla)','Médico/a','ING_INF',100,1,1,T8+'; NT 0–9 §3.3.4 (60 min)','N');
+ p('s1','Ingreso integral 0–9 años (dupla)','Enfermero/a','ING_INF',100,1,1,T8+'; NT 0–9 §3.3.4 (60 min)','N');
+ p('s1','Ingreso integral 10–19 años (dupla)','Médico/a','ING_ADO',100,1,1,T8+' (nota 8)','N');
+ p('s1','Ingreso integral 10–19 años (dupla)','Enfermero/a','ING_ADO',100,1,1,T8+' (nota 8)','N');
+ p('s1','Consulta nutricional de ingreso','Nutricionista','ING_ALL',100,1,0.75,T8,'N');
+ p('s1','Evaluación psicosocial de ingreso (dupla)','Psicólogo/a','ING_ALL',100,1,1,T8,'N');
+ p('s1','Evaluación psicosocial de ingreso (dupla)','Trabajador/a social','ING_ALL',100,1,1,T8,'N');
+ p('s1','Control odontológico CERO de ingreso','Odontólogo/a','ING_ALL',100,1,0.5,T8+' (0,5–0,75)','N');
+ p('s1','Control odontológico CERO de ingreso','Técnico/a en odontología','ING_ALL',100,1,0.5,T8+' (0,5–0,75)','N');
+ // 2 controles
+ p('s2','Control de salud 1, 3, 6 y 9 meses','Médico/a','L0|t',100,4,0,T13+' (30 + 30 min)','N',{std:30,add:30});
+ p('s2','Control de salud 2 y 4 meses','Enfermero/a','L0|t',100,2,0,T13+' (30 + 30 min)','N',{std:30,add:30});
+ p('s2','Control de salud 8 meses','Enfermero/a','L0|t',100,1,0,T13+' (45 + 30 min)','N',{std:45,add:30});
+ p('s2','Consulta nutricional 5 meses','Nutricionista','L0|t',100,1,0,T13+' (30 + 15 min)','N',{std:30,add:15});
+ p('s2','Control de salud 12 meses','Médico/a','L1|t',100,1,0,T13+' (30 + 30 min)','N',{std:30,add:30});
+ p('s2','Control de salud 18 meses','Enfermero/a','L1|t',100,1,0,T13+' (45 + 30 min)','N',{std:45,add:30});
+ p('s2','Consulta nutricional anual 12–23 meses','Nutricionista','L1|t',100,1,0,T13+' (30 + 15 min)','N',{std:30,add:15});
+ p('s2','Control de salud médico 2–9 años (a los x años 6 meses)','Médico/a','L2|t',100,1,0,T13+' (30 + 30 min)','N',{std:30,add:30});
+ p('s2','Control de salud anual 2–9 años','Enfermero/a','L2|t',100,1,0,T13+' (30 + 30 min; 3 años: 45 + 30)','N',{std:30,add:30});
+ p('s2','Consulta nutricional anual 2–9 años','Nutricionista','L2|t',100,1,0,T13+' (30 + 15 min)','N',{std:30,add:15});
+ p('s2','Control odontológico CERO 0–9 años','Odontólogo/a','INF|t',100,1,0,T13+' (20–30 + 10–15 min)','N',{std:30,add:15});
+ p('s2','Control de salud integral anual 10–19 años','Enfermero/a','L3|t',100,1,60/45,T14+' (45 min; también matrón/a o médico/a)','N');
+ p('s2','Control odontológico CERO anual 10–19 años','Odontólogo/a','L3|t',100,1,2,T14+' (30 min)','N');
+ // 3 seguimiento
+ p('s3','Control de seguimiento de enfermería según plan de cuidados','Enfermero/a','ALL|m',100,2,2,rl(T15+' (2–3)'),'L');
+ p('s3','Control de seguimiento de enfermería según plan de cuidados','Enfermero/a','ALL|a',100,4,2,rl(T15+' (2–3)'),'L');
+ p('s3','Consulta médica de seguimiento','Médico/a','ALL|m',100,1,1,rl(T15),'L');
+ p('s3','Consulta médica de seguimiento','Médico/a','ALL|a',100,2,1,rl(T15),'L');
+ p('s3','Consulta nutricional de seguimiento','Nutricionista','ALL|m',50,1,1,rl(T15),'L');
+ p('s3','Consulta nutricional de seguimiento','Nutricionista','ALL|a',100,2,1,rl(T15),'L');
+ p('s3','Consulta abreviada de enfermería (recetas, insumos, dispositivos)','Enfermero/a','ALL|a',100,4,6,rl(T15+' (6–8)'),'L');
+ p('s3','Consulta social','Trabajador/a social','ALL|m',50,1,3,rl(T15),'L');
+ p('s3','Consulta social','Trabajador/a social','ALL|a',100,2,3,rl(T15),'L');
+ p('s3','Consulta psicológica NNA y familia','Psicólogo/a','ALL|m',30,2,2,rl(T15),'L');
+ p('s3','Consulta psicológica NNA y familia','Psicólogo/a','ALL|a',50,2,2,rl(T15),'L');
+ p('s3','Evaluación de sobrecarga del cuidador/a (Zarit) y consejería','Enfermero/a','CUID',100,1,3,L,'L');
+ p('s3','Educación y entrenamiento en cuidados (dispositivos, alimentación, técnicas)','Enfermero/a','ALL|m',50,1,2,L,'L');
+ p('s3','Educación y entrenamiento en cuidados (dispositivos, alimentación, técnicas)','Enfermero/a','ALL|a',100,2,2,L,'L');
+ p('s3','Atención de kinesiología (si el establecimiento la otorga)','Kinesiólogo/a','ALL|a',0,4,2,'Definir localmente','L');
+ p('s3','Atención de terapia ocupacional (si el establecimiento la otorga)','Terapeuta ocupacional','ALL|a',0,4,2,'Definir localmente','L');
+ p('s3','Atención fonoaudiológica (si el establecimiento la otorga)','Fonoaudiólogo/a','ALL|t',0,4,2,'Definir localmente','L');
+ // 4 fuera
+ const vs=VDI+' y OT VDI 2018: 1 h de ejecución, traslado (ajustar a la ruralidad) y 15 min de registro, para ambos profesionales · cob./conc.: propuesta local';
+ [['ALL|b',20,1],['ALL|m',100,1],['ALL|a',100,2]].forEach(([g,c,n])=>{
+  p('s4','Visita domiciliaria integral (dupla)','Enfermero/a',g,c,n,1,vs,'L',{fu:1,vh:1});
+  p('s4','Visita domiciliaria integral (dupla)','Trabajador/a social',g,c,n,1,vs,'L',{fu:1});});
+ p('s4','Visita domiciliaria de ingreso','Enfermero/a','ING_ALL',50,1,1,T8+' · cob.: propuesta local','L',{fu:1,vh:1});
+ p('s4','Visita domiciliaria de ingreso','Trabajador/a social','ING_ALL',50,1,1,T8+' · cob.: propuesta local','L',{fu:1});
+ p('s4','Atención domiciliaria de enfermería (procedimientos)','Enfermero/a','ALL|a',30,4,2,L,'L',{fu:1,vh:1});
+ p('s4','Atención domiciliaria médica','Médico/a','ALL|a',30,1,1,L,'L',{fu:1,vh:1});
+ p('s4','Visita al establecimiento educacional por caso (ajustes y plan conjunto)','Trabajador/a social','ALL|t',10,1,1,L,'L',{fu:1,vh:1});
+ // 5 gestión de caso
+ p('s5','Gestión de caso (gestión del acompañamiento)','Enfermero/a','ALL|b',50,2,4,rl(T4+' (4–6)'),'L');
+ p('s5','Gestión de caso (gestión del acompañamiento)','Enfermero/a','ALL|m',100,6,4,rl(T4+' (4–6)'),'L');
+ p('s5','Gestión de caso (gestión del acompañamiento)','Enfermero/a','ALL|a',100,12,4,rl(T4+' (4–6); ECICEP 2025: rend. 3 y conc. 6 en alto riesgo, como referencia'),'L');
+ p('s5','Contrarreferencia','Enfermero/a','ALL|b',30,1,3,rl(T4+' (3–4)'),'L');
+ p('s5','Contrarreferencia','Enfermero/a','ALL|m',100,2,3,rl(T4+' (3–4)'),'L');
+ p('s5','Contrarreferencia','Enfermero/a','ALL|a',100,4,3,rl(T4+' (3–4)'),'L');
+ p('s5','Contrarreferencia','Nutricionista','ALL|a',50,1,3,rl(T4+' (3–4)'),'L');
+ p('s5','Consultoría con nivel secundario','Médico/a','ALL|a',50,1,1,rl(T4+' (medicina familiar 1–3)'),'L');
+ p('s5','Consultoría con nivel secundario','Enfermero/a','ALL|a',50,1,1,rl(T4),'L');
+ p('s5','Consultoría con nivel secundario','Trabajador/a social','ALL|a',50,1,3,rl(T4),'L');
+ p('s5','Consultoría con nivel secundario','Nutricionista','ALL|a',30,1,1,rl(T4+' (1–2)'),'L');
+ p('s5','Seguimiento a distancia (telefónico) según plan de cuidados','Enfermero/a','ALL|m',100,4,4,'Rend. y conc.: '+EC+' (riesgo moderado; también TENS) · aplicado a NANEAS: propuesta local','L');
+ p('s5','Seguimiento a distancia (telefónico) según plan de cuidados','Enfermero/a','ALL|a',100,6,4,'Rend. y conc.: '+EC+' (riesgo alto; también TENS) · aplicado a NANEAS: propuesta local','L');
+ p('s5','Recordatorio y agendamiento con contacto efectivo; rescate de inasistentes','TENS','ALL|t',100,2,10,'Propuesta local · agendamiento con contacto efectivo: Marco Operativo ECICEP 2025','L');
+ p('s5','Gestión de beneficios y red social (RSH, credencial de discapacidad, Chile Cuida, ayudas técnicas)','Trabajador/a social','ALL|m',50,1,2,L,'L');
+ p('s5','Gestión de beneficios y red social (RSH, credencial de discapacidad, Chile Cuida, ayudas técnicas)','Trabajador/a social','ALL|a',100,2,2,L,'L');
+ p('s5','Gestión GES y Ley Ricarte Soto (notificación y seguimiento)','Administrativo/a SOME','ALL|t',30,1,4,L,'L');
+ p('s5','Postulación y seguimiento del Programa de Dependencia Severa','Enfermero/a','ALL|a',30,1,2,L,'L');
+ // 6 gestión del programa
+ ev('s6','Coordinación del programa NANEAS (encargado/a): horas semanales × semanas','Enfermero/a',43,4,1,0,L,'L');
+ ev('s6','Actualización de catastro, pauta de complejidad y REM','Enfermero/a',12,3,1,0,L,'L');
+ ev('s6','Digitación y consolidación de registros','Administrativo/a SOME',12,3,1,0,L,'L');
+ ['Médico/a','Enfermero/a','Nutricionista','Trabajador/a social','Psicólogo/a'].forEach(e=>ev('s6','Reunión de equipo de cabecera y análisis de casos',e,12,1.5,1,0,'OT NANEAS 2022: programar tiempo para reuniones de coordinación · frecuencia: propuesta local','L'));
+ ev('s6','Difusión interna del programa (consejo técnico, sectores)','Enfermero/a',4,1,1,1,L,'L');
+ // 7 intersector
+ const o={fu:1,vh:1};
+ ev('s7','Red asistencial: hospital de referencia, policlínico o comité NANEAS del Servicio','Enfermero/a',6,2,1,0,L,'L',o);
+ ev('s7','Salud: COSAM y salud mental, CCR y rehabilitación','Trabajador/a social',4,1.5,1,0,L,'L',o);
+ ev('s7','Educación: escuelas y PIE, escuelas especiales, JUNJI e Integra','Trabajador/a social',6,1.5,1,0,L,'L',o);
+ ev('s7','Educación: escuelas y PIE, escuelas especiales, JUNJI e Integra','Psicólogo/a',4,1.5,1,0,L,'L',{fu:1});
+ ev('s7','Oficina Local de la Niñez (OLN)','Trabajador/a social',6,1.5,1,0,L,'L',o);
+ ev('s7','Red comunal Chile Crece','Trabajador/a social',10,2,1,0,L,'L',o);
+ ev('s7','Desarrollo Social: Chile Cuida y Red Local de Apoyos y Cuidados, RSH, oficina de discapacidad, SENADIS, COMPIN','Trabajador/a social',4,1.5,1,0,L,'L',o);
+ ev('s7','Programas Mejor Niñez y tribunales de familia (cuando corresponda)','Trabajador/a social',2,2,1,0,L,'L',o);
+ ev('s7','Pertinencia cultural: comunidades indígenas y facilitadores interculturales (PESPI)','Facilitador/a intercultural',4,2,1,0,L,'L',o);
+ ev('s7','Municipio y comunidad: DIDECO, agrupaciones de familias, sociedad civil','Trabajador/a social',2,2,1,0,L,'L',o);
+ ev('s7','Mapeo y actualización de activos comunitarios con la comunidad y el intersector','Trabajador/a social',4,2,1,1,'Orientaciones de Salud Comunitaria y Modelo de Activos, MINSAL 2026 · frecuencia: propuesta local','L',o);
+ ev('s7','Participación de NNA y familias: consejo consultivo (OLN), diálogos y agrupaciones','Enfermero/a',2,2,1,1,'Ley 21.430; Orientaciones de Salud Comunitaria 2026, Anexo 1 · frecuencia: propuesta local','L',o);
+ ev('s7','Otro actor sectorial (especificar)','Enfermero/a',0,1.5,1,0,'Completar','L',o);
+ ev('s7','Otro actor intersectorial (especificar)','Trabajador/a social',0,1.5,1,0,'Completar','L',o);
+ // 8 talleres
+ for(let i=1;i<=4;i++)ev('s8','Taller grupal '+i+' (escribir nombre)','Enfermero/a',0,2,2,1,'Completar: sesiones al año, duración, n° de facilitadores y preparación','L');
+ ev('s8','Educación grupal en sala de espera o comunidad','Enfermero/a',0,1,1,0.5,'Completar','L');
+ // 9 capacitación
+ [['Médico/a',1],['Enfermero/a',2],['Nutricionista',1],['Trabajador/a social',1],['TENS',2]].forEach(([e,n])=>ev('s9','Capacitación continua en NANEAS',e,1,8,n,0,L,'L'));
+ ev('s9','Inducción de funcionarios nuevos al programa','Enfermero/a',2,2,1,1,L,'L');
+ R.forEach(r=>r.id=uid());
+ return R;
+}
+function applyModo(e){for(const r of e.rows)if(r.std!=null)r.rend=60/(e.prm.modo==='adi'?r.add:r.std+r.add);}
+function newEst(nom,com,ej){
+ const z=()=>({b:0,m:0,a:0});
+ const e={id:uid(),nom,com,tipo:'CESFAM',prm:{dias:220,hdj:8.05,modo:'tot'},cat:{L0:z(),L1:z(),L2:z(),L3:z()},ing:{inf:0,ado:0},cuid:'',ins:0,of:{},rows:catalog(),ej:!!ej};
+ if(ej){e.cat={L0:{b:2,m:1,a:1},L1:{b:2,m:1,a:1},L2:{b:20,m:10,a:4},L3:{b:18,m:8,a:3}};e.ing={inf:8,ado:3};e.ins=4200;e.rows.forEach(r=>{if(r.fu)r.tr=40});}
+ applyModo(e);return e;
+}
+
+/* ---------- estado ---------- */
+let S=null;
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(_){}
+if(!S||!Array.isArray(S.ests)||!S.ests.length){const e=newEst('CESFAM de ejemplo','Comuna de ejemplo',true);S={v:1,svc:'',anio:2027,ests:[e],act:e.id};}
+if(S.svc==='Servicio de Salud Chiloé')S.svc='';for(const e of S.ests)if(e.ej&&e.com==='Castro')e.com='Comuna de ejemplo';
+for(const e of S.ests){const p=e.prm||(e.prm={});if(p.dias==null){p.dias=220;p.hdj=8.05;for(const k in e.of)if(e.of[k]!=='')e.of[k]=Math.round(num(e.of[k])/44*100)/100;}delete p.dh;delete p.vac;delete p.adm;delete p.cap;delete p.aus;delete p.jor;}
+let tSave=0;const save=()=>{clearTimeout(tSave);tSave=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}},400)};
+const cur=()=>S.ests.find(e=>e.id===S.act);
+
+/* ---------- cálculo ---------- */
+const sumCat=(e,tr,c)=>{const L=tr==='INF'?['L0','L1','L2']:tr==='ALL'?['L0','L1','L2','L3']:[tr];const C=c==='t'?['b','m','a']:[c];let s=0;for(const l of L)for(const k of C)s+=num(e.cat[l][k]);return s};
+function pop(e,r){const g=r.g;
+ if(g==='MAN')return num(r.pm);
+ if(g==='CUID')return e.cuid===''||e.cuid==null?sumCat(e,'ALL','t'):num(e.cuid);
+ if(g==='ING_INF')return num(e.ing.inf);if(g==='ING_ADO')return num(e.ing.ado);if(g==='ING_ALL')return num(e.ing.inf)+num(e.ing.ado);
+ const [t,c]=g.split('|');return sumCat(e,t,c);}
+const DIAS=e=>num(e.prm.dias)||220,HDJ=e=>num(e.prm.hdj)||8.05;
+function compute(e){
+ const R={},by={},sub={};let tot=0;
+ const add=(es,c,h)=>{if(!h)return;(by[es]??=Object.fromEntries(CATS.map(x=>[x[0],0])))[c]+=h;tot+=h};
+ for(const r of e.rows){
+  const s=SEC[r.sec];let pp=0,pre,hA,hT=0,hV=0;
+  const tr=num(r.tr),rg=num(r.rg);
+  if(r.t==='p'){pp=pop(e,r);pre=pp*num(r.cob)/100*num(r.conc);const rd=num(r.rend);hA=rd>0?pre/rd:0;if(r.fu){hT=pre*(tr+rg)/60;if(r.vh)hV=pre*tr/60;}}
+  else{pre=num(r.n);hA=pre*(num(r.d)*num(r.p)+num(r.pr));if(r.fu){hT=pre*num(r.p)*(tr+rg)/60;if(r.vh)hV=pre*tr/60;}}
+  const c=s.c==='at'&&r.fu?'fu':s.c;
+  add(r.e,c,hA);add(r.e,'tr',hT);add('Conductor/a','tr',hV);
+  R[r.id]={pp,pre,cs:r.t==='p'?pre/DIAS(e)*5:0,h:hA+hT,warn:r.fu&&tr===0&&pre>0,rz:r.t==='p'&&num(r.rend)<=0&&pre>0};
+  sub[r.sec]=(sub[r.sec]||0)+hA+hT+hV;
+ }
+ const dias=DIAS(e),hdj=HDJ(e),hd=tot/dias;
+ let of=0;for(const k in e.of)of+=num(e.of[k]);
+ const est={};for(const k in by){const h=tt(by[k])/dias;est[k]={hd:h,jo:h/hdj}}
+ return {R,by,sub,tot,dias,hdj,hd,jo:hd/hdj,est,of,nan:sumCat(e,'ALL','t'),alta:sumCat(e,'ALL','a')};
+}
+
+/* ---------- interfaz ---------- */
+const $=s=>document.querySelector(s);
+const view=$('#view');
+function tabs(){
+ $('#tabs').innerHTML=`<button role="tab" data-t="svc" aria-selected="${S.act==='svc'}">Consolidado</button>`+S.ests.map(e=>`<button role="tab" data-t="${e.id}" aria-selected="${S.act===e.id}">${esc(e.nom||'Sin nombre')}</button>`).join('')+`<button class="add" id="bAdd">+ Establecimiento</button>`;
+ $('#sub').textContent=`Calculadora de horas por prestación, estamento y establecimiento${S.svc?' · '+S.svc:''} · Programación ${S.anio}`;
+}
+$('#tabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+ if(b.id==='bAdd'){const e=newEst('Establecimiento '+(S.ests.length+1),'',false);S.ests.push(e);S.act=e.id;save();render();return}
+ S.act=b.dataset.t;save();render();});
+
+function kp(items){$('#kp').innerHTML=items.map(([v,l,cl])=>`<div class="${cl||''}"><b>${v}</b><span>${l}</span></div>`).join('')}
+
+function render(){tabs();if(S.act!=='svc'&&!cur())S.act='svc';S.act==='svc'?renderSvc():renderEst(cur());}
+
+const opt=(arr,v)=>arr.map(([k,l])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(l)}</option>`).join('');
+const estOpt=v=>EST.concat(EST.includes(v)?[]:[v]).map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
+const ni=(f,v,cls='')=>`<input type="number" step="any" min="0" data-f="${f}" value="${esc(v)}" class="${cls}">`;
+
+function rowHTML(r){
+ const ext=r.fu?'':' disabled';
+ const head=`<td class="pc"><input class="tx" data-f="a" value="${esc(r.a)}" aria-label="Prestación"><div class="pl"><select data-f="e" aria-label="Estamento">${estOpt(r.e)}</select></div><div class="src"><span class="chip ${r.k==='N'?'N':'L'}">${r.k==='N'?'Norma':'Propuesta local'}</span>${esc(r.src)}</div></td>`;
+ const tail=`<td class="c"><input type="checkbox" data-f="fu"${r.fu?' checked':''} aria-label="Fuera del establecimiento"></td>
+  <td>${ni('tr',r.tr,r.fu&&!num(r.tr)?'need':'').replace('>',ext+' aria-label="Traslado ida y vuelta, minutos">')}</td>
+  <td>${ni('rg',r.rg).replace('>',ext+' aria-label="Registro aparte, minutos">')}</td>
+  <td class="c"><input type="checkbox" data-f="vh"${r.vh?' checked':''}${ext} aria-label="Usa vehículo con conductor"></td>
+  <td class="n h" data-o="h"></td>
+  <td class="c"><button class="del" data-del="${r.id}" aria-label="Eliminar fila">✕</button></td>`;
+ if(r.t==='p')return `<tr data-id="${r.id}">${head}
+  <td><select data-f="g" aria-label="Población objetivo">${opt(GR,r.g)}</select>${r.g==='MAN'?ni('pm',r.pm):''}</td>
+  <td class="n" data-o="pp"></td><td>${ni('cob',r.cob)}</td><td>${ni('conc',r.conc)}</td><td class="n"><span data-o="pre"></span><div class="sm" data-o="cs"></div></td>
+  <td>${ni('rend',Math.round(r.rend*1000)/1000)}<div class="sm" data-o="min"></div></td>${tail}</tr>`;
+ return `<tr data-id="${r.id}">${head}
+  <td>${ni('n',r.n,num(r.n)?'':'need')}</td><td>${ni('d',r.d)}</td><td>${ni('p',r.p)}</td><td>${ni('pr',r.pr)}</td>${tail}</tr>`;
+}
+const CP=`<colgroup><col style="width:auto"><col style="width:150px"><col style="width:56px"><col style="width:62px"><col style="width:62px"><col style="width:66px"><col style="width:70px"><col style="width:44px"><col style="width:62px"><col style="width:62px"><col style="width:40px"><col style="width:70px"><col style="width:34px"></colgroup>`;
+const CE=`<colgroup><col style="width:auto"><col style="width:76px"><col style="width:76px"><col style="width:76px"><col style="width:86px"><col style="width:44px"><col style="width:62px"><col style="width:62px"><col style="width:40px"><col style="width:70px"><col style="width:34px"></colgroup>`;
+const HP=`<tr><th>Prestación · estamento · fuente</th><th>Población objetivo</th><th class="n" title="Población total del grupo">Pob.</th><th title="Cobertura propuesta">Cob. %</th><th title="Concentración anual">Conc./año</th><th class="n" title="Número de prestaciones al año">N° prest.</th><th title="Rendimiento: prestaciones por hora">Rend./h</th><th title="Fuera del establecimiento">Fuera</th><th title="Traslado ida y vuelta, minutos por prestación">Trasl. min</th><th title="Registro aparte, minutos por prestación">Reg. min</th><th title="Usa vehículo con conductor">Veh.</th><th class="n">Horas/año</th><th></th></tr>`;
+const HE=`<tr><th>Actividad · estamento · fuente</th><th title="Número de eventos o sesiones al año">N° eventos/año</th><th title="Duración de cada evento en horas">Duración h</th><th title="Personas del estamento que participan">N° personas</th><th title="Horas de preparación por evento">Preparación h</th><th title="Fuera del establecimiento">Fuera</th><th title="Traslado ida y vuelta, minutos por evento">Trasl. min</th><th title="Registro aparte, minutos por persona y evento">Reg. min</th><th title="Usa vehículo con conductor">Veh.</th><th class="n">Horas/año</th><th></th></tr>`;
+
+function renderEst(e){
+ const P=e.prm;
+ const fld=(p,l,v)=>`<label class="f">${l}<input type="number" step="any" min="0" data-p="${p}" value="${esc(v)}"></label>`;
+ const cr=(l,t)=>`<tr><td>${l}</td>${['b','m','a'].map(c=>`<td><input type="number" min="0" step="1" data-p="cat.${t}.${c}" value="${esc(e.cat[t][c])}"></td>`).join('')}<td class="n" data-o="ct-${t}"></td></tr>`;
+ view.innerHTML=`
+ ${e.ej?'<p class="note">Datos de ejemplo: reemplaza el catastro, los tiempos de traslado y la oferta con los de tu establecimiento.</p>':''}
+ <div id="alerts"></div>
+ <details class="blk" open><summary><h2>1 · Establecimiento y parámetros</h2><span class="sm" data-o="semtxt"></span></summary><div class="in">
+  <div class="grid">
+   <label class="f">Nombre<input data-p="nom" value="${esc(e.nom)}"></label>
+   <label class="f">Comuna<input data-p="com" value="${esc(e.com)}"></label>
+   <label class="f">Tipo<select data-p="tipo">${['CESFAM','CECOSF','CGR','Posta de Salud Rural','Hospital de baja complejidad','Otro'].map(x=>`<option${x===e.tipo?' selected':''}>${x}</option>`).join('')}</select></label>
+   ${fld('prm.dias','Días a programar al año',P.dias)}${fld('prm.hdj','Horas diarias por jornada de 44 h',P.hdj)}
+   <label class="f">Tiempo de controles (Tabla 13)<select data-p="prm.modo"><option value="tot"${P.modo==='tot'?' selected':''}>Total: estándar + adicional</option><option value="adi"${P.modo==='adi'?' selected':''}>Solo minutos adicionales</option></select></label>
+  </div>
+  <p class="sm">220 días a programar ya descuentan fines de semana, feriados, feriado legal y días administrativos; 8,05 horas diarias equivalen a una jornada de 44 h (convención del ejercicio de programación del Marco Operativo ECICEP, MINSAL 2025). Elige «solo minutos adicionales» si los controles estándar de estos niños ya están en la programación del Programa Infantil, para no contarlos dos veces.</p>
+ </div></details>
+ <details class="blk" open><summary><h2>2 · Población</h2><span class="sm" data-o="poptxt"></span></summary><div class="in">
+  <div class="scroll"><table style="max-width:640px"><thead><tr><th>NANEAS bajo control</th><th>Baja</th><th>Mediana</th><th>Alta</th><th class="n">Total</th></tr></thead><tbody>
+   ${cr('Menores de 12 meses','L0')}${cr('12 a 23 meses','L1')}${cr('2 a 9 años','L2')}${cr('10 a 19 años','L3')}
+   <tr><td><b>Total</b></td><td class="n" data-o="cc-b"></td><td class="n" data-o="cc-m"></td><td class="n" data-o="cc-a"></td><td class="n h" data-o="cc-t"></td></tr>
+  </tbody></table></div>
+  <div class="grid" style="margin-top:12px">
+   ${fld('ing.inf','Ingresos nuevos esperados 0–9 años',e.ing.inf)}${fld('ing.ado','Ingresos nuevos esperados 10–19 años',e.ing.ado)}
+   <label class="f">Cuidadores/as principales (vacío = 1 por NANEAS)<input type="number" min="0" data-p="cuid" value="${esc(e.cuid)}"></label>
+   ${fld('ins','Población inscrita 0–19 años (referencia)',e.ins)}
+  </div>
+ </div></details>
+ <details class="blk" open><summary><h2>3 · Matriz de programación</h2><span class="sm">Horas = población × cobertura × concentración ÷ rendimiento (+ traslado y registro fuera del establecimiento)</span></summary><div class="in">
+  <div id="mx">${SECS.map(s=>{const rs=e.rows.filter(r=>r.sec===s.id);const n=s.k==='p'?13:11;
+   return `<div class="scroll"><table class="mx">${s.k==='p'?CP:CE}<tbody data-s="${s.id}"><tr class="sec"><td colspan="${n}">${esc(s.t)} <small>${esc(s.d)}</small> · <span data-o="sub-${s.id}"></span> h/año <button class="addr" data-addrow="${s.id}">+ Agregar fila</button></td></tr>${s.k==='p'?HP:HE}${rs.map(rowHTML).join('')}</tbody></table></div>`}).join('')}</div>
+ </div></details>
+ <details class="blk" open><summary><h2>4 · Horas requeridas, oferta y brecha por estamento</h2><span class="sm">Ingresa la oferta: jornadas de 44 h que cada estamento tiene asignadas al programa (ej.: 0,5 = media jornada)</span></summary><div class="in">
+  <div class="key">${CATS.map(c=>`<span><i style="background:${c[2]}"></i>${c[1]}</span>`).join('')}</div>
+  <div class="bars" id="bars"></div>
+  <div class="scroll" id="sum"></div>
+  <p class="row" style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button id="bDup">Duplicar establecimiento</button><button id="bDel">Eliminar establecimiento</button><button id="bRes">Restablecer matriz base</button></p>
+ </div></details>`;
+ recalc();
+}
+
+let sumSig='';
+function recalc(){
+ const e=cur();if(!e)return;const C=compute(e);
+ const mx=$('#mx');
+ if(mx)for(const tr of mx.querySelectorAll('tr[data-id]')){const r=e.rows.find(x=>x.id===tr.dataset.id),o=C.R[tr.dataset.id];if(!r||!o)continue;
+  const q=k=>tr.querySelector(`[data-o="${k}"]`);
+  if(q('pp'))q('pp').textContent=f1(o.pp);if(q('pre'))q('pre').textContent=f1(o.pre);if(q('cs'))q('cs').textContent=o.cs?'≈ '+f1(o.cs)+'/sem':'';
+  if(q('min'))q('min').textContent=num(r.rend)>0?f0(60/num(r.rend))+' min c/u':'completar';
+  q('h').textContent=f1(o.h);
+  const t=tr.querySelector('[data-f="tr"]');if(t)t.classList.toggle('need',o.warn);
+  const rd=tr.querySelector('[data-f="rend"]');if(rd)rd.classList.toggle('need',o.rz);
+ }
+ const set=(k,v)=>{const n=view.querySelector(`[data-o="${k}"]`);if(n)n.textContent=v};
+ for(const s of SECS)set('sub-'+s.id,f1(C.sub[s.id]||0));
+ for(const t of ['L0','L1','L2','L3'])set('ct-'+t,f0(sumCat(e,t,'t')));
+ for(const c of ['b','m','a'])set('cc-'+c,f0(sumCat(e,'ALL',c)));set('cc-t',f0(C.nan));
+ set('semtxt',`${f0(C.dias)} días a programar · jornada = ${String(C.hdj).replace('.',',')} h/día`);
+ set('poptxt',`${f0(C.nan)} NANEAS · ${f0(C.alta)} de alta complejidad${num(e.ins)?` · ${f1(C.nan/num(e.ins)*100)}% de la población inscrita 0–19`:''}`);
+ // alertas
+ const w=Object.values(C.R).filter(o=>o.warn).length,z=Object.values(C.R).filter(o=>o.rz).length;
+ const al=[];if(!C.nan)al.push('Completa el catastro de NANEAS por complejidad (bloque 2).');
+ if(w)al.push(`${w} fila(s) fuera del establecimiento sin tiempo de traslado: complétalo según tu territorio (celdas resaltadas).`);
+ if(z)al.push(`${z} fila(s) con rendimiento 0.`);
+ $('#alerts').innerHTML=al.map(a=>`<p class="note">${esc(a)}</p>`).join('');
+ // barras
+ const ests=Object.keys(C.by).sort((a,b)=>tt(C.by[b])-tt(C.by[a]));
+ const mxh=Math.max(1,...ests.map(k=>tt(C.by[k])));
+ $('#bars').innerHTML=ests.map(k=>{const b=C.by[k];return `<div class="bar"><span>${esc(k)}</span><div class="t" style="width:${tt(b)/mxh*100}%">${CATS.map(c=>b[c[0]]?`<i title="${esc(c[1])}: ${f1(b[c[0]])} h" style="width:${b[c[0]]/tt(b)*100}%;background:${c[2]}"></i>`:'').join('')}</div><span class="n">${f0(tt(b))} h</span></div>`}).join('')||'<p class="sm">Sin horas calculadas todavía.</p>';
+ // tabla resumen
+ const list=EST.filter(k=>C.by[k]||num(e.of[k]));const sig=list.join('|');
+ const sm=$('#sum');
+ if(sig!==sumSig||!sm.querySelector('table')){sumSig=sig;
+  sm.innerHTML=`<table class="st"><thead><tr><th>Estamento</th>${CATS.map(c=>`<th class="n" title="${c[1]}">${c[3]}</th>`).join('')}<th class="n">Total h/año</th><th class="n">h/día</th><th class="n">Jornadas</th><th title="Jornadas de 44 h asignadas al programa">Oferta jornadas</th><th class="n">Brecha jornadas</th></tr></thead><tbody>
+  ${list.map(k=>`<tr data-k="${esc(k)}"><td>${esc(k)}</td>${CATS.map(c=>`<td class="n" data-c="${c[0]}"></td>`).join('')}<td class="n h" data-c="tot"></td><td class="n" data-c="hs"></td><td class="n" data-c="jo"></td><td><input type="number" min="0" step="any" data-of="${esc(k)}" value="${esc(e.of[k]??'')}" style="width:72px"></td><td class="n" data-c="br"></td></tr>`).join('')}
+  <tr data-k="__t"><td><b>Total</b></td>${CATS.map(c=>`<td class="n h" data-c="${c[0]}"></td>`).join('')}<td class="n h" data-c="tot"></td><td class="n h" data-c="hs"></td><td class="n h" data-c="jo"></td><td class="n h" data-c="of"></td><td class="n h" data-c="br"></td></tr></tbody></table>
+  <p class="sm">h/día = horas al año ÷ ${f0(C.dias)} días. Jornadas = h/día ÷ ${String(C.hdj).replace('.',',')}. Brecha positiva = faltan jornadas; negativa = holgura.</p>`;}
+ const T=Object.fromEntries(CATS.map(c=>[c[0],0]));
+ for(const tr of sm.querySelectorAll('tr[data-k]')){const k=tr.dataset.k;const q=c=>tr.querySelector(`[data-c="${c}"]`);
+  if(k==='__t'){CATS.forEach(c=>q(c[0]).textContent=f0(T[c[0]]));q('tot').textContent=f0(C.tot);q('hs').textContent=f1(C.hd);q('jo').textContent=f2(C.jo);q('of').textContent=f2(C.of);brc(q('br'),C.of?C.jo-C.of:null);continue}
+  const b=C.by[k]||{};CATS.forEach(c=>{const v=b[c[0]]||0;T[c[0]]+=v;q(c[0]).textContent=v?f0(v):'–'});
+  const t=tt(b),x=C.est[k]||{hd:0,jo:0};q('tot').textContent=f0(t);q('hs').textContent=f1(x.hd);q('jo').textContent=f2(x.jo);
+  brc(q('br'),e.of[k]!==''&&e.of[k]!=null?x.jo-num(e.of[k]):null);}
+ kp([[f0(C.nan),'NANEAS bajo control'],[f0(C.tot),'horas al año'],[f1(C.hd),'horas por día'],[f2(C.jo),'jornadas de 44 h'],[C.of?(C.jo-C.of>0?'+':'')+f2(C.jo-C.of):'–','brecha en jornadas',C.of&&C.jo-C.of>0?'bad':'']]);
+ save();
+}
+const tt=b=>Object.values(b||{}).reduce((a,x)=>a+x,0);
+function brc(td,v){if(v==null){td.textContent='–';td.className='n';return}td.textContent=(v>0?'+':'')+f2(v);td.className='n '+(v>0?'pos':'neg')}
+
+/* eventos de la vista de establecimiento */
+const setPath=(o,p,v)=>{const k=p.split('.');let x=o;while(k.length>1)x=x[k.shift()];x[k[0]]=v};
+view.addEventListener('input',ev=>{const t=ev.target,e=cur();if(!e)return;
+ if(t.dataset.p){const p=t.dataset.p;const v=t.type==='number'?(p==='cuid'&&t.value===''?'':num(t.value)):t.value;setPath(e,p,v);
+  if(p==='prm.modo'){applyModo(e);renderEst(e);return}
+  if(p==='nom')tabs();recalc();return}
+ if(t.dataset.of!=null){e.of[t.dataset.of]=t.value===''?'':num(t.value);recalc();return}
+ if(t.dataset.svc){S[t.dataset.svc]=t.dataset.svc==='anio'?num(t.value):t.value;tabs();save();return}
+ const tr=t.closest('tr[data-id]');if(!tr||!t.dataset.f)return;const r=e.rows.find(x=>x.id===tr.dataset.id);if(!r)return;
+ const f=t.dataset.f;
+ if(t.type==='checkbox'){r[f]=t.checked;if(f==='fu'&&t.checked&&!num(r.rg))r.rg=15;if(f==='fu'&&!t.checked)r.vh=false;tr.outerHTML=rowHTML(r);recalc();return}
+ if(f==='a'||f==='e'||f==='g'){r[f]=t.value;if(f==='g'){tr.outerHTML=rowHTML(r)}recalc();return}
+ r[f]=num(t.value);recalc();});
+view.addEventListener('change',ev=>{const t=ev.target;if(t.tagName==='SELECT'&&t.dataset.p)view.dispatchEvent(new Event('input'))});
+view.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const e=cur();
+ if(b.dataset.del&&e){e.rows=e.rows.filter(r=>r.id!==b.dataset.del);b.closest('tr').remove();recalc();return}
+ if(b.dataset.addrow&&e){const s=SEC[b.dataset.addrow];const r=s.k==='p'?{sec:s.id,t:'p',a:'Nueva prestación',e:'Enfermero/a',g:'ALL|t',cob:0,conc:1,rend:1,fu:s.id==='s4',tr:0,rg:s.id==='s4'?15:0,vh:false,src:'Agregada por el establecimiento',k:'L',pm:0}:{sec:s.id,t:'e',a:'Nueva actividad',e:'Enfermero/a',n:0,d:1,p:1,pr:0,fu:s.id==='s7',tr:0,rg:s.id==='s7'?15:0,vh:false,src:'Agregada por el establecimiento',k:'L'};
+  r.id=uid();const last=e.rows.map(x=>x.sec).lastIndexOf(s.id);e.rows.splice(last+1,0,r);b.closest('tbody').insertAdjacentHTML('beforeend',rowHTML(r));recalc();return}
+ if(b.id==='bDup'&&e){const c=JSON.parse(JSON.stringify(e));c.id=uid();c.nom=e.nom+' (copia)';c.rows.forEach(r=>r.id=uid());S.ests.push(c);S.act=c.id;save();render();return}
+ if(b.id==='bDel'&&e){ask(`¿Eliminar «${e.nom}» y todos sus datos?`,()=>{S.ests=S.ests.filter(x=>x!==e);S.act='svc';save();render()});return}
+ if(b.id==='bRes'&&e){ask('¿Reemplazar la matriz por la base inicial? Se pierden las filas y valores editados (no el catastro ni los parámetros).',()=>{e.rows=catalog();applyModo(e);renderEst(e)});return}
+});
+
+/* ---------- consolidado ---------- */
+function renderSvc(){
+ const all=S.ests.map(e=>[e,compute(e)]);
+ const by={};let tot=0,hd=0,jo=0,of=0,nan=0,alta=0;
+ for(const [e,C] of all){tot+=C.tot;hd+=C.hd;jo+=C.jo;of+=C.of;nan+=C.nan;alta+=C.alta;for(const k in C.est){(by[k]??={hd:0,jo:0,of:0});by[k].hd+=C.est[k].hd;by[k].jo+=C.est[k].jo}for(const k in e.of)(by[k]??={hd:0,jo:0,of:0}).of+=num(e.of[k]);}
+ kp([[f0(S.ests.length),'establecimientos'],[f0(nan),'NANEAS bajo control'],[f0(tot),'horas al año'],[f2(jo),'jornadas de 44 h'],[of?(jo-of>0?'+':'')+f2(jo-of):'–','brecha en jornadas',of&&jo-of>0?'bad':'']]);
+ view.innerHTML=`
+ <details class="blk" open><summary><h2>Datos de la red</h2></summary><div class="in"><div class="grid">
+  <label class="f">Servicio de Salud o red (opcional)<input data-svc="svc" value="${esc(S.svc)}"></label>
+  <label class="f">Año de programación<input type="number" data-svc="anio" value="${esc(S.anio)}"></label></div>
+  <p class="sm">Cada establecimiento completa su pestaña. Para consolidar los de otros equipos, importa sus archivos de respaldo desde «Exportar y respaldar» con la opción «Agregar establecimientos».</p></div></details>
+ <details class="blk" open><summary><h2>Por establecimiento</h2></summary><div class="in scroll"><table><thead><tr><th>Establecimiento</th><th>Comuna</th><th class="n">NANEAS</th><th class="n">Alta</th><th class="n">Horas/año</th><th class="n">h/día</th><th class="n">Jornadas</th><th class="n">Oferta jornadas</th><th class="n">Brecha jornadas</th></tr></thead><tbody>
+  ${all.map(([e,C])=>`<tr><td><button class="addr" data-go="${e.id}">${esc(e.nom)}</button></td><td>${esc(e.com)}</td><td class="n">${f0(C.nan)}</td><td class="n">${f0(C.alta)}</td><td class="n">${f0(C.tot)}</td><td class="n">${f1(C.hd)}</td><td class="n">${f2(C.jo)}</td><td class="n">${C.of?f2(C.of):'–'}</td><td class="n ${C.of?(C.jo-C.of>0?'pos':'neg'):''}">${C.of?(C.jo-C.of>0?'+':'')+f2(C.jo-C.of):'–'}</td></tr>`).join('')}
+  <tr><td><b>Total</b></td><td></td><td class="n h">${f0(nan)}</td><td class="n h">${f0(alta)}</td><td class="n h">${f0(tot)}</td><td class="n h">${f1(hd)}</td><td class="n h">${f2(jo)}</td><td class="n h">${of?f2(of):'–'}</td><td class="n h">${of?(jo-of>0?'+':'')+f2(jo-of):'–'}</td></tr>
+ </tbody></table></div></details>
+ <details class="blk" open><summary><h2>Por estamento</h2></summary><div class="in scroll"><table><thead><tr><th>Estamento</th><th class="n">h/día requeridas</th><th class="n">Jornadas requeridas</th><th class="n">Oferta jornadas</th><th class="n">Brecha jornadas</th></tr></thead><tbody>
+  ${EST.filter(k=>by[k]).map(k=>{const b=by[k],d=b.jo-b.of;return `<tr><td>${esc(k)}</td><td class="n">${f1(b.hd)}</td><td class="n">${f2(b.jo)}</td><td class="n">${b.of?f2(b.of):'–'}</td><td class="n ${b.of?(d>0?'pos':'neg'):''}">${b.of?(d>0?'+':'')+f2(d):'–'}</td></tr>`}).join('')}
+ </tbody></table></div></details>`;
+}
+view.addEventListener('click',ev=>{const b=ev.target.closest('[data-go]');if(b){S.act=b.dataset.go;save();render()}});
+
+/* ---------- diálogos ---------- */
+const dlg=$('#dlg'),dbox=$('#dbox');
+const open=h=>{dbox.innerHTML='<button class="x" data-close>Cerrar</button>'+h;dlg.classList.add('on');dbox.querySelector('button,input,textarea')?.focus()};
+const close=()=>dlg.classList.remove('on');
+dlg.addEventListener('click',ev=>{if(ev.target===dlg||ev.target.closest('[data-close]'))close()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')close()});
+function ask(msg,ok){open(`<h2>Confirmar</h2><p>${esc(msg)}</p><div class="row"><button id="aOk" style="background:var(--rust);color:#fff;border-color:var(--rust)">Sí, continuar</button><button data-close>Cancelar</button></div>`);$('#aOk').onclick=()=>{close();ok()}}
+
+$('#bHow').onclick=()=>open(`<h2>Cómo se calcula</h2>
+ <h3>Prestaciones por población (bloques 1 a 5)</h3><p>N° de prestaciones = población objetivo × cobertura % × concentración anual.<br>Horas = N° de prestaciones ÷ rendimiento por hora.</p>
+ <h3>Fuera del establecimiento</h3><p>El rendimiento cubre solo la ejecución; el registro de una atención en el establecimiento va dentro de la prestación. Si la fila está marcada «Fuera», se suman por cada prestación los minutos de traslado (ida y vuelta) y de registro aparte, para cada profesional. Si además está marcada «Vehículo», el traslado se suma una vez a Conductor/a (márcalo en un solo profesional de la dupla). La OT programa la VDI en 1 h 45 (1 h de ejecución, 30 min de traslado y 15 de registro); aquí cada establecimiento pone su tiempo real de traslado.</p>
+ <h3>Actividades por evento (bloques 6 a 9)</h3><p>Horas = n° de eventos al año × (duración × n° de personas del estamento + preparación). Si es fuera, se suma n° de eventos × personas × (traslado + registro).</p>
+ <h3>Horas diarias, jornadas y cupos</h3><p>Horas al día = horas al año ÷ días a programar (220 por defecto, ya sin feriados ni días administrativos). Jornadas de 44 h = horas al día ÷ 8,05. Cupos semanales de una prestación = N° de prestaciones ÷ días a programar × 5. Convención tomada del ejercicio de programación operativa del Marco Operativo ECICEP (MINSAL, 2025).</p>
+ <h3>Población objetivo</h3><p>Cada fila toma la población del catastro según tramo de edad y complejidad, los ingresos nuevos esperados, los cuidadores/as o un valor manual.</p>`);
+
+let dl=null;
+if(window.claude&&typeof claude.use==='function')claude.use('downloads').then(d=>{dl=d}).catch(()=>{});
+const standalone=!window.claude;
+async function saveFile(name,data){
+ if(dl){try{await dl.save({filename:name,data});return true}catch(err){if(err&&err.code==='declined')return false;toast('No se pudo descargar aquí. Usa «Copiar».');return false}}
+ if(standalone){const b=data instanceof Blob?data:new Blob([data]);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();return true}
+ toast('La descarga no está disponible en esta vista. Usa «Copiar».');return false;}
+function toast(m){const s=dbox.querySelector('#msg');if(s)s.textContent=m}
+const canDl=()=>!!dl||standalone;
+
+function matrixRows(e){const C=compute(e);const out=[['Bloque','Prestación o actividad','Estamento','Población objetivo','Población total','Cobertura %','Concentración','N° prestaciones o eventos','Cupos semanales','Rendimiento/h','Duración h','N° personas','Preparación h','Fuera','Traslado min','Registro aparte min','Vehículo','Horas/año','Tipo de valor','Fuente']];
+ for(const r of e.rows){const o=C.R[r.id];out.push([SEC[r.sec].t,r.a,r.e,r.t==='p'?GRL[r.g]:'',r.t==='p'?o.pp:'',r.t==='p'?num(r.cob):'',r.t==='p'?num(r.conc):'',o.pre,r.t==='p'?o.cs:'',r.t==='p'?num(r.rend):'',r.t==='e'?num(r.d):'',r.t==='e'?num(r.p):'',r.t==='e'?num(r.pr):'',r.fu?'Sí':'No',r.fu?num(r.tr):'',r.fu?num(r.rg):'',r.vh?'Sí':'No',o.h,r.k==='N'?'Norma':'Propuesta local',r.src])}
+ return out}
+function sumRows(e){const C=compute(e);const out=[['Estamento',...CATS.map(c=>c[1]),'Total h/año','h/día','Jornadas (44 h)','Oferta jornadas','Brecha jornadas']];
+ for(const k of EST){const b=C.by[k];if(!b&&!num(e.of[k]))continue;const t=tt(b),x=C.est[k]||{hd:0,jo:0};const has=e.of[k]!==''&&e.of[k]!=null;out.push([k,...CATS.map(c=>b?b[c[0]]:0),t,x.hd,x.jo,has?num(e.of[k]):'',has?x.jo-num(e.of[k]):''])}
+ return out}
+function svcRows(){const out=[['Establecimiento','Comuna','Tipo','NANEAS','Alta complejidad','Horas/año','h/día','Jornadas (44 h)','Oferta jornadas','Brecha jornadas']];
+ for(const e of S.ests){const C=compute(e);out.push([e.nom,e.com,e.tipo,C.nan,C.alta,C.tot,C.hd,C.jo,C.of||'',C.of?C.jo-C.of:''])}return out}
+const tsv=rows=>rows.map(r=>r.map(v=>typeof v==='number'?fx(v):String(v).replace(/[\t\n]/g,' ')).join('\t')).join('\n');
+
+$('#bExp').onclick=()=>{const e=cur();
+ open(`<h2>Exportar y respaldar</h2><p class="sm" id="msg" role="status"></p>
+ <h3>Copiar para Excel o Google Sheets</h3><p class="sm">Copia y pega en una hoja de cálculo.</p>
+ <div class="row">${e?'<button data-c="mx">Matriz del establecimiento</button><button data-c="sm">Resumen por estamento</button>':''}<button data-c="svc">Consolidado</button></div>
+ ${canDl()?'<h3>Descargar Excel</h3><div class="row"><button id="xl">Libro .xlsx con todos los establecimientos</button></div>':''}
+ <h3>Respaldo</h3><p class="sm">Guarda el respaldo para continuar otro día o enviarlo al Servicio. Los datos solo quedan en este navegador.</p>
+ <div class="row">${canDl()?'<button id="js">Descargar respaldo .json</button>':''}<button data-c="js">Copiar código de respaldo</button></div>
+ <h3>Restaurar o importar</h3><p class="sm">Sube un archivo .json o pega un código de respaldo.</p>
+ <input type="file" id="fi" accept=".json,application/json"><textarea id="ta" placeholder="Pega aquí el código de respaldo"></textarea>
+ <div class="row" style="margin-top:8px"><button id="iAdd">Agregar establecimientos</button><button id="iRep">Reemplazar todo</button></div>`);
+ dbox.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{const k=b.dataset.c;const txt=k==='mx'?tsv(matrixRows(e)):k==='sm'?tsv(sumRows(e)):k==='svc'?tsv(svcRows()):JSON.stringify(S);
+  try{await navigator.clipboard.writeText(txt);toast('Copiado.')}catch(_){const ta=$('#ta');ta.value=txt;ta.select();toast('No se pudo copiar automáticamente: el texto quedó seleccionado abajo; usa Ctrl+C.')}});
+ const js=$('#js');if(js)js.onclick=async()=>{if(await saveFile(`programacion_NANEAS_${S.anio}.json`,new Blob([JSON.stringify(S)])))toast('Respaldo descargado.')};
+ const xl=$('#xl');if(xl)xl.onclick=()=>xlsx();
+ $('#fi').onchange=async ev=>{const f=ev.target.files[0];if(f)$('#ta').value=await f.text()};
+ const imp=mode=>{let d;try{d=JSON.parse($('#ta').value)}catch(_){toast('El código no es válido.');return}
+  const list=Array.isArray(d.ests)?d.ests:(d.rows&&d.cat?[d]:null);if(!list){toast('No se encontraron establecimientos en el respaldo.');return}
+  list.forEach(x=>{x.id=uid();(x.rows||[]).forEach(r=>r.id=r.id||uid());x.of=x.of||{};x.ing=x.ing||{inf:0,ado:0}});
+  if(mode==='rep'){S={v:1,svc:d.svc||S.svc,anio:d.anio||S.anio,ests:list,act:list[0].id}}else{S.ests.push(...list);S.act='svc'}
+  save();close();render()};
+ $('#iAdd').onclick=()=>imp('add');$('#iRep').onclick=()=>ask('¿Reemplazar todos los datos actuales por el respaldo?',()=>imp('rep'));
+};
+function loadX(){return new Promise((ok,no)=>{if(window.XLSX)return ok();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function xlsx(){toast('Preparando el libro…');
+ try{await loadX()}catch(_){toast('No se pudo cargar el generador de Excel. Usa «Copiar».');return}
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(svcRows()),'Consolidado');
+ const used=new Set(['Consolidado']);
+ S.ests.forEach((e,i)=>{let n=(e.nom||'Est '+(i+1)).replace(/[\[\]:*?\/\\]/g,' ').slice(0,26);while(used.has(n))n=n.slice(0,24)+i;used.add(n);
+  const aoa=[['Establecimiento',e.nom],['Comuna',e.com],['NANEAS',sumCat(e,'ALL','t')],[],...sumRows(e),[],...matrixRows(e)];
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),n)});
+ const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+ if(await saveFile(`programacion_NANEAS_${S.anio}.xlsx`,new Blob([buf])))toast('Libro descargado.');}
+
+render();
+}
+</script>
+</body>
+</html>
