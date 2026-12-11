@@ -142,6 +142,8 @@ footer li{margin-bottom:4px}
 <script>
 {
 const EST=['Médico/a','Enfermero/a','Matrón/a','Nutricionista','Trabajador/a social','Psicólogo/a','Kinesiólogo/a','Terapeuta ocupacional','Fonoaudiólogo/a','Odontólogo/a','Técnico/a en odontología','TENS','Educador/a de párvulos','Facilitador/a intercultural','Administrativo/a SOME','Conductor/a'];
+// Estamentos que siempre aparecen en el bloque 4 para ingresar su oferta, aunque no tengan horas calculadas
+const EST_FIJ=['Matrón/a','Fonoaudiólogo/a','Terapeuta ocupacional','Kinesiólogo/a','Educador/a de párvulos'];
 const SECS=[
  {id:'s1',k:'p',c:'at',t:'1. Ingreso integral',d:'Población: ingresos nuevos esperados en el año. OT Tabla 8.'},
  {id:'s2',k:'p',c:'at',t:'2. Controles de salud (frecuencia mínima)',d:'Tablas 13 y 14 de la OT. Aplican a todos los niveles de complejidad.'},
@@ -431,7 +433,7 @@ function recalc(){
  const mxh=Math.max(1,...ests.map(k=>tt(C.by[k])));
  $('#bars').innerHTML=ests.map(k=>{const b=C.by[k];return `<div class="bar"><span>${esc(k)}</span><div class="t" style="width:${tt(b)/mxh*100}%">${CATS.map(c=>b[c[0]]?`<i title="${esc(c[1])}: ${f1(b[c[0]])} h" style="width:${b[c[0]]/tt(b)*100}%;background:${c[2]}"></i>`:'').join('')}</div><span class="n">${f0(tt(b))} h</span></div>`}).join('')||'<p class="sm">Sin horas calculadas todavía.</p>';
  // tabla resumen
- const list=EST.filter(k=>C.by[k]||num(e.of[k]));const sig=list.join('|');
+ const list=EST.filter(k=>C.by[k]||num(e.of[k])||EST_FIJ.includes(k));const sig=list.join('|');
  const sm=$('#sum');
  if(sig!==sumSig||!sm.querySelector('table')){sumSig=sig;
   sm.innerHTML=`<table class="st"><thead><tr><th>Estamento</th>${CATS.map(c=>`<th class="n" title="${c[1]}">${c[3]}</th>`).join('')}<th class="n">Total h/año</th><th class="n">h/día</th><th class="n">Jornadas</th><th title="Jornadas de 44 h asignadas al programa">Oferta jornadas</th><th class="n">Brecha jornadas</th></tr></thead><tbody>
