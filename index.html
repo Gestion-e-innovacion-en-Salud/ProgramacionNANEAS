@@ -1010,10 +1010,10 @@ const FXT=[
  ['P','Por sonda: no triturar comprimidos de liberación prolongada ni con cubierta entérica; dar cada fármaco por separado y lavar la sonda con agua antes, entre y después de cada uno; preferir formas líquidas.','ASPEN, Boullata et al. 2017, JPEN'],
  ['P','Algunos fármacos requieren pausar la alimentación enteral (por ejemplo, fenitoína y levotiroxina): coordinar horarios con el equipo tratante y químico farmacéutico.','ASPEN, Boullata et al. 2017, JPEN; ficha técnica']];
 
-const DEP=[['gtt','Gastrostomía'],['oxi','Oxígeno'],['ven','Ventilación'],['asp','Aspiración'],['otr','Otra'],['no','No']];
+const DEP=[['gtt','Gastrostomía'],['tqt','Traqueostomía'],['oxi','Oxígeno'],['ven','Ventilación'],['asp','Aspiración'],['dia','Diálisis (peritoneal o hemodiálisis)'],['sc','Vía subcutánea'],['otr','Otra'],['no','No']];
 const AAT=[['no','No requiere'],['vis','Visuales'],['aud','Auditivas'],['com','Comunicación y acceso a la información'],['tej','Preservación de la integridad de los tejidos'],['pos','Posicionamiento'],['mov','Para la movilidad'],['pro','Prótesis y órtesis'],['cui','Cuidado y protección personal'],['mob','Mobiliario y adaptaciones'],['otr','Otra AATT']];
 const DT0=()=>({dep:[],depO:'',tip:'',fch:'',prov:'',ele:'',cer:'',aatt:[],aattO:''});
-const plDev=P=>{const d=P.dt||DT0(),o=[];if(d.dep.includes('gtt'))o.push('ost');if(d.dep.includes('oxi'))o.push('o2');if(d.dep.includes('ven'))o.push('vm');if(d.aatt.some(k=>k!=='no'))o.push('aatt');return o};
+const plDev=P=>{const d=P.dt||DT0(),o=[];if(d.dep.includes('gtt'))o.push('ost');if(d.dep.includes('oxi'))o.push('o2');if(d.dep.includes('ven'))o.push('vm');for(const k of ['tqt','dia','sc'])if(d.dep.includes(k))o.push(k);if(d.aatt.some(k=>k!=='no'))o.push('aatt');return o};
 const plOn=P=>new Set(['t',...P.c,...plDev(P)]);
 const fxOn=P=>{const c=new Set(['t',...P.c,...plDev(P)]);return FX.filter(x=>x[0].some(k=>c.has(k)))};
 const pkey=i=>'i'+i;
@@ -1054,7 +1054,7 @@ function renderPl(){
   <fieldset class="dtf"><legend>Ayudas técnicas (AATT)</legend><div class="cks">${ck(AAT,'aatt')}</div>
    ${D.aatt.includes('otr')?`<label class="f">Otra AATT<input data-df="aattO" value="${esc(D.aattO)}"></label>`:''}
   </fieldset>
-  <p class="sm">Gastrostomía, oxígeno, ventilación y ayudas técnicas suman sus cuidados específicos en las secciones 3 y 4.</p>
+  <p class="sm">Gastrostomía, traqueostomía, oxígeno, ventilación, diálisis, vía subcutánea y ayudas técnicas suman sus cuidados específicos en las secciones 3 y 4.</p>
  </section>
  <section class="pz pz1" aria-labelledby="pz3h"><h2 class="pzh" id="pz3h"><span class="pzn">3</span>Tratamiento y seguridad</h2>
   <p class="sm">Efectos adversos e interacciones a vigilar: qué observar, con qué control y cada cuánto. ${P.c.length?'Fármacos de uso frecuente en: '+esc(cnd.map(k=>PND[k]).join(', '))+'.':'Elige una condición en la sección 1 para ver los fármacos de uso frecuente.'} Verifica siempre las indicaciones del equipo tratante y la ficha técnica del ISP.</p>
