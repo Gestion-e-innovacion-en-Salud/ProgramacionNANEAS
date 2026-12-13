@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Programación NANEAS APS</title>
-<meta name="claude:search" content="Calculadora web de programación operativa para el programa NANEAS en atención primaria. Cada establecimiento tiene su pestaña: ingresa su catastro por complejidad y tiempos de traslado, y la matriz calcula las horas anuales por prestación y estamento según rendimiento, concentración y cobertura. Incluye gestión, intersector, talleres, consolidado del Servicio y exportación a Excel.">
+<meta name="claude:search" content="Calculadora web de programación operativa para el programa NANEAS en atención primaria. Cada establecimiento tiene su pestaña: ingresa su catastro por complejidad y tiempos de traslado, y la matriz calcula las horas anuales por prestación y estamento según rendimiento, concentración y cobertura. Incluye gestión, intersector, talleres, consolidado del Servicio, exportación a Excel una guía para el plan consensuado por condición y dispositivo, y una pauta de 11 ítems que suma puntos para sugerir el nivel de complejidad (baja, mediana o alta) y llevar el conteo al catastro.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -121,13 +121,70 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14px;color
 footer h2{font-size:18px;color:var(--ink);margin-bottom:8px}
 footer li{margin-bottom:4px}
 </style>
+<style>
+.cxl{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:18px;align-items:start}
+fieldset.it{border:0;border-top:1px solid var(--line);margin:0;padding:14px 0 12px}
+fieldset.it:first-child{border-top:0;padding-top:0}
+fieldset.it legend{font-weight:700;font-size:17px;padding:0;float:left;width:100%}
+fieldset.it p.sm{clear:both;margin:4px 0 8px}
+.op{display:grid;gap:6px}
+.op label{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;min-height:44px;font-size:15px}
+.op label:has(input:checked){border-color:var(--teal);background:var(--soft);font-weight:500}
+.op input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--teal)}
+.op b{font-size:13px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+.res{position:sticky;top:64px;border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--soft)}
+.res .tot{font:700 52px/1 Roboto,sans-serif}.res .tot small{font-size:18px;color:var(--mut);font-weight:400}
+.sc{position:relative;display:grid;grid-template-columns:8fr 7fr 24fr;height:12px;border-radius:6px;overflow:hidden;margin:12px 0 4px}
+.sc i.b{background:var(--teal)}.sc i.m{background:#e9b567}.sc i.a{background:var(--och)}
+.sc s{position:absolute;top:-2px;bottom:-2px;width:4px;margin-left:-2px;background:var(--ink);border-radius:2px}
+.scl{display:grid;grid-template-columns:8fr 7fr 24fr;font-size:12px;color:var(--mut)}
+.lvp{margin:14px 0 6px}
+.lv{display:inline-block;padding:3px 12px;border-radius:20px;font-weight:700;font-size:15px}
+.lv.b{background:var(--teal);color:var(--bg)}.lv.m{background:#e9b567;color:#2a1a00}.lv.a{background:var(--och);color:var(--onoch)}
+td .lv{font-size:12px;padding:1px 8px}
+.res .ds{margin:0 0 10px}
+.dt td{font-size:14px;padding:4px 0}
+.res .row,#cxreg .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.res button.pri{background:var(--och);border-color:var(--och);color:var(--onoch);font-weight:700}
+.res button:disabled{opacity:.5;cursor:not-allowed}
+.h3{font-size:17px;margin:18px 0 6px}
+#cxta{width:100%;height:120px;margin-top:8px;font:13px ui-monospace,monospace}
+@media(max-width:900px){.cxl{grid-template-columns:minmax(0,1fr)}.res{position:sticky;top:auto;bottom:0;z-index:4;box-shadow:0 -4px 16px rgba(0,0,0,.15)}.res .tot{font-size:36px}.res .ds,.res .dt,.res .scl{display:none}}
+</style>
+<style>
+.lbl{font-weight:700;margin:6px 0 6px}
+.grp{margin:8px 0 4px;font-weight:700}
+.tgs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tg{border-radius:22px;min-height:44px;padding:8px 16px}
+.tg[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--bg);font-weight:700}
+.key .k3{margin-right:6px}
+.k3{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;font-size:11px;font-weight:700;margin-right:8px;vertical-align:1px;flex:none}
+.k3.P{background:var(--soft);color:var(--ink);border:1px solid var(--line)}.k3.C{background:var(--band);color:#fff}.k3.I{background:#e9b567;color:#2a1a00}
+.ctag{font-size:12px;color:var(--teal);font-weight:700}
+.h3.tr{color:var(--rust)}.h3.tv{color:var(--teal)}.h3.ta{color:var(--ink)}
+.pli{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.pli label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:15px}
+.pli label:hover{background:var(--soft)}
+.pli li.sp label{background:var(--soft)}
+.pli input{width:20px;height:20px;min-height:0;margin:2px 0 0;accent-color:var(--teal)}
+.pli small{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+.plm{min-width:900px}.plm td{vertical-align:top;padding:5px 4px}
+.plm textarea{width:100%;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:6px;padding:6px;background:var(--bg);color:var(--ink);resize:vertical}
+.plm select{width:150px;font-size:14px}.plm input{width:100%;font-size:14px}
+label.f textarea{font:inherit;border:1px solid var(--line);border-radius:6px;padding:7px 8px;background:var(--bg);color:var(--ink)}
+#plta{width:100%;height:120px;margin-top:8px;font:13px ui-monospace,monospace}
+</style>
 <div class="dlg" id="dlg" role="dialog" aria-modal="true"><div class="box" id="dbox"></div></div>
 
 <footer><div class="wrap">
  <h2>Fuentes y tipo de valor</h2>
  <p><span class="chip N">Norma</span> valor tomado de una tabla ministerial (paráfrasis del documento). <span class="chip L">Propuesta local</span> cobertura, concentración o rendimiento propuestos como punto de partida (interpretación técnica); cada equipo debe ajustarlos. Los tiempos de traslado los completa cada establecimiento según su territorio.</p>
  <ul>
-  <li>MINSAL (2022). Orientación Técnica para el manejo integral de niños, niñas y adolescentes con necesidades especiales de atención en salud (NANEAS). Res. Ex. N° 217. Tablas 4, 8, 13, 14 y 15; §3.7.2 Visita domiciliaria.</li>
+  <li>MINSAL (2022). Orientación Técnica para el manejo integral de niños, niñas y adolescentes con necesidades especiales de atención en salud (NANEAS). Res. Ex. N° 217. Tablas 3, 4, 8, 13, 14 y 15; §3.7.2 Visita domiciliaria; Anexo 4, Pauta de evaluación de complejidad en NANEAS (11 ítems; baja 1–8, mediana 9–15, alta 16 o más puntos).</li>
+  <li>Vargas Catalán NA (ed.) (2026). <i>Cuidados de NANEAS y sus familias</i>. 3ª ed. Comité NANEAS, Sociedad Chilena de Pediatría. ISBN 978-956-03-0299-4.</li>
+  <li>MINSAL (2025). Manual REM 2025-2026, Serie P (REM P2: condiciones de salud de NANEAS bajo control), pp. 48–54.</li>
+  <li>Fuentes académicas citadas en elementos «I»: Flynn et al., Pediatrics 2017; Wilson et al., Circulation 2021; Husby et al., JPGN 2020; Muraro et al., Allergy 2022; ISPAD 2022; GINA 2024; Fu et al., BMJ Paediatr Open 2020; OMS 2020.</li>
+  <li>Plan consensuado: OT NANEAS 2022, §3.1.5 y Tabla 12; §3.5–3.9; Cap. IV (§4.1–4.4, Tablas 19–28); §5.5–5.9; Anexo 8. Las «propuestas o inferencias» (I) son interpretación técnica de esta herramienta y deben validarse con el equipo.</li>
   <li>MINSAL (2021). Norma Técnica para la Supervisión de Salud Integral de Niños y Niñas de 0 a 9 años en la APS. §3.3.4 Control de ingreso NANEAS.</li>
   <li>MINSAL (2022). Criterios Técnicos de Programación de Atención Ambulatoria (fuente de la Tabla 4 de la OT).</li>
   <li>MINSAL (2025). Marco Operativo de la Estrategia de Cuidado Integral Centrado en las Personas (ECICEP). Cap. 4, Tabla 10 y ejercicio de programación operativa (220 días; jornada = h/día ÷ 8,05).</li>
@@ -294,7 +351,11 @@ if(!S||!Array.isArray(S.ests)||!S.ests.length){const e=newEst('CESFAM de ejemplo
 if(S.svc==='Servicio de Salud Chiloé')S.svc='';for(const e of S.ests)if(e.ej&&e.com==='Castro')e.com='Comuna de ejemplo';
 for(const e of S.ests){const p=e.prm||(e.prm={});if(p.dias==null){p.dias=220;p.hdj=8.05;for(const k in e.of)if(e.of[k]!=='')e.of[k]=Math.round(num(e.of[k])/44*100)/100;}delete p.dh;delete p.vac;delete p.adm;delete p.cap;delete p.aus;delete p.jor;}
 let tSave=0;const save=()=>{clearTimeout(tSave);tSave=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}},400)};
+addEventListener('pagehide',()=>{if(tSave){clearTimeout(tSave);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}}});
 const cur=()=>S.ests.find(e=>e.id===S.act);
+if(!S.cx||typeof S.cx!=='object')S.cx={};S.cx.a??={};S.cx.reg??=[];S.cx.tr??='L2';
+if(!S.pl||typeof S.pl!=='object')S.pl={};S.pl.c??=[];S.pl.d??=[];S.pl.rows??=[];S.pl.sel??={};
+const HS={cx:'complejidad',pl:'plan-consensuado'};for(const k in HS)if(location.hash==='#'+HS[k])S.act=k;
 
 /* ---------- cálculo ---------- */
 const sumCat=(e,tr,c)=>{const L=tr==='INF'?['L0','L1','L2']:tr==='ALL'?['L0','L1','L2','L3']:[tr];const C=c==='t'?['b','m','a']:[c];let s=0;for(const l of L)for(const k of C)s+=num(e.cat[l][k]);return s};
@@ -327,7 +388,7 @@ function compute(e){
 const $=s=>document.querySelector(s);
 const view=$('#view');
 function tabs(){
- $('#tabs').innerHTML=`<button role="tab" data-t="svc" aria-selected="${S.act==='svc'}">Consolidado</button>`+S.ests.map(e=>`<button role="tab" data-t="${e.id}" aria-selected="${S.act===e.id}">${esc(e.nom||'Sin nombre')}</button>`).join('')+`<button class="add" id="bAdd">+ Establecimiento</button>`;
+ $('#tabs').innerHTML=`<button role="tab" data-t="svc" aria-selected="${S.act==='svc'}">Consolidado</button><button role="tab" data-t="cx" aria-selected="${S.act==='cx'}">Pauta de complejidad</button><button role="tab" data-t="pl" aria-selected="${S.act==='pl'}">Plan consensuado</button>`+S.ests.map(e=>`<button role="tab" data-t="${e.id}" aria-selected="${S.act===e.id}">${esc(e.nom||'Sin nombre')}</button>`).join('')+`<button class="add" id="bAdd">+ Establecimiento</button>`;
  $('#sub').textContent=`Calculadora de horas por prestación, estamento y establecimiento${S.svc?' · '+S.svc:''} · Programación ${S.anio}`;
 }
 $('#tabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
@@ -336,7 +397,9 @@ $('#tabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(
 
 function kp(items){$('#kp').innerHTML=items.map(([v,l,cl])=>`<div class="${cl||''}"><b>${v}</b><span>${l}</span></div>`).join('')}
 
-function render(){tabs();if(S.act!=='svc'&&!cur())S.act='svc';S.act==='svc'?renderSvc():renderEst(cur());}
+function render(){tabs();try{history.replaceState(null,'',HS[S.act]?'#'+HS[S.act]:location.pathname+location.search)}catch(_){}
+ if(S.act==='pl'){renderPl();return}
+ if(S.act==='cx'){renderCx();return}if(S.act!=='svc'&&!cur())S.act='svc';S.act==='svc'?renderSvc():renderEst(cur());}
 
 const opt=(arr,v)=>arr.map(([k,l])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(l)}</option>`).join('');
 const estOpt=v=>EST.concat(EST.includes(v)?[]:[v]).map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
@@ -454,7 +517,9 @@ function brc(td,v){if(v==null){td.textContent='–';td.className='n';return}td.t
 
 /* eventos de la vista de establecimiento */
 const setPath=(o,p,v)=>{const k=p.split('.');let x=o;while(k.length>1)x=x[k.shift()];x[k[0]]=v};
-view.addEventListener('input',ev=>{const t=ev.target,e=cur();if(!e)return;
+view.addEventListener('input',ev=>{const t=ev.target,e=cur();
+ if(t.dataset.svc){S[t.dataset.svc]=t.dataset.svc==='anio'?num(t.value):t.value;tabs();save();return}
+ if(!e)return;
  if(t.dataset.p){const p=t.dataset.p;const v=t.type==='number'?(p==='cuid'&&t.value===''?'':num(t.value)):t.value;setPath(e,p,v);
   if(p==='prm.modo'){applyModo(e);renderEst(e);return}
   if(p==='nom')tabs();recalc();return}
@@ -495,6 +560,384 @@ function renderSvc(){
  </tbody></table></div></details>`;
 }
 view.addEventListener('click',ev=>{const b=ev.target.closest('[data-go]');if(b){S.act=b.dataset.go;save();render()}});
+
+/* ---------- pauta de complejidad (OT NANEAS 2022, Anexo 4) ---------- */
+const PZ=[
+ {d:'Necesidad de cuidados complejos',it:[
+  {k:'sis',t:'Número de sistemas comprometidos',df:'Contabilizar el número de sistemas anatómicos funcionales comprometidos.',o:[['Un sistema comprometido',1],['Dos a cuatro sistemas comprometidos',3],['Cinco o más sistemas comprometidos',4]]},
+  {k:'far',t:'Necesidad de polifarmacia',df:'Contar los fármacos de uso crónico. No contar fármacos por morbilidad o procesos agudos, medicinas complementarias, homeopatía ni vitaminas (excepto vitamina D).',o:[['No requiere fármacos',0],['Requiere 1 a 2 fármacos',1],['Requiere 3 a 4 fármacos',3],['Requiere 5 o más fármacos',4]]},
+  {k:'via',t:'Necesidad de vía alternativa de administración de fármacos',df:'Enteral distinta de oral: sonda nasogástrica, sonda nasoyeyunal o gastrostomía (sonda o botón). Subcutánea o intramuscular: por ejemplo heparina, insulina u hormona del crecimiento. Endovenosa: vía venosa periférica, catéter venoso central o catéter con reservorio.',o:[['No requiere fármacos',0],['Sus medicamentos los recibe por vía oral',1],['Al menos un medicamento por vía enteral, distinta de oral',2],['Al menos un medicamento de administración subcutánea o intramuscular',3],['Al menos un medicamento por vía endovenosa',4]]},
+  {k:'acc',t:'Necesidad de fármacos poco accesibles',df:'Poco accesible: no es de compra habitual en farmacia del CESFAM, del hospital o farmacias habituales, y se obtiene por solicitud excepcional o compra del usuario/a. Ley Ricarte Soto: en NANEAS, generalmente palivizumab o bomba de insulina. Programas ministeriales o GES con seguimiento en atención secundaria: insulinas, quimioterapia, antirretrovirales, etc.',o:[['No requiere fármacos',0],['Usa medicamentos de accesibilidad y costo poco complejo',1],['Medicamento poco accesible (solicitud especial a atención secundaria o terciaria) o compra por el usuario/a',3],['Medicamento de alto costo considerado en la Ley Ricarte Soto',4],['Medicamento de programas ministeriales (incluye GES) que requiere seguimiento en atención secundaria',4]]},
+  {k:'ali',t:'Necesidad de alimentación especial',df:'Fórmulas especiales: de uso exclusivo o mixto, prescritas por nutricionista o médico/a, con costo adicional; incluye APLV en mayores de 2 años. Dieta cetogénica: indicada por neurólogo/a en epilepsia refractaria, exclusiva. Dietas restrictivas en enfermedades metabólicas, con seguimiento por especialista.',o:[['Alimentación habitual sin restricciones ni necesidades especiales',0],['Dietas especiales (sin gluten, sin lactosa, alergias alimentarias múltiples)',1],['Uso de fórmulas especiales; APLV en mayores de 2 años',2],['Dieta cetogénica o dieta para enfermedades metabólicas',3]]}]},
+ {d:'Necesidad de apoyo respiratorio',it:[
+  {k:'o2',t:'Necesidad de oxigenoterapia',df:'Se suma también en quienes usan ventilación invasiva o no invasiva, sin importar el tiempo de uso.',o:[['Sin oxigenoterapia',0],['Con oxigenoterapia',4]]},
+  {k:'asp',t:'Necesidad de aspiración de secreciones',df:'Nasofaríngea: aspiración de boca, nariz y faringe. Traqueal: aspiración a través de una vía aérea artificial (tubo endotraqueal o cánula de traqueostomía).',o:[['No requiere aspiración',0],['Requiere aspiración nasofaríngea',1],['Requiere aspiración traqueal',3]]},
+  {k:'vm',t:'Necesidad de ventilación mecánica',df:'No invasiva: CPAP o BiPAP. Invasiva: ventilador en usuarios/as traqueostomizados. Ventilador dependiente es quien, estando médicamente estable, sigue necesitando asistencia mecánica para respirar.',o:[['No requiere ventilación mecánica',0],['Ventilación mecánica no invasiva',3],['Ventilación mecánica invasiva',4]]}]},
+ {d:'Necesidad de ayudas técnicas (AATT)',it:[
+  {k:'aut',t:'AATT para la autonomía, participación social e inclusión',df:'Por ejemplo: coche neurológico, silla de ruedas, burrito, bipedestador, comunicación aumentativa, agendas visuales, atriles, audífonos de cancelación de ruido, implante coclear, audífonos o lentes. Contar cada ayuda aunque se use en pares (canaletas en ambas piernas = 2 AATT).',o:[['Autonomía en el traslado diario',0],['Necesidad de 1 AATT',1],['Necesidad de 2 AATT',2],['Necesidad de 3 o más AATT',3],['Imposibilidad de autonomía y participación social (catre clínico, tecle, postrado)',4]]},
+  {k:'hig',t:'AATT para los cuidados e higiene',df:'Por ejemplo: sitting para baño, tina para cama, colchón antiescaras o barras asideras.',o:[['No requiere AATT para los cuidados',0],['Necesidad de 1 AATT para los cuidados',1],['Necesidad de 2 AATT para los cuidados',2],['Necesidad de 3 o más AATT para los cuidados',3]]},
+  {k:'ort',t:'AATT ortopédicas',df:'Yesos, órtesis (plantillas, insertos, OTP, KAFO, HKAFO, canaletas, corsé, palmetas o dorsaletas), sitting y cojines abductores o aductores, entre otros.',o:[['No requiere AATT',0],['Requiere 1 a 3 AATT',1],['Requiere 4 o más AATT ortopédicas, o de mayor complejidad (corsé o casco ortopédico)',2]]}]}];
+const PIT=PZ.flatMap(d=>d.it),PMAX=PIT.reduce((s,i)=>s+Math.max(...i.o.map(x=>x[1])),0);
+const LV={b:['Baja','1 a 8 puntos','En general estables; la familia cuenta con herramientas para ser autovalente en el cuidado. Sin alteraciones significativas de la funcionalidad. Atención centrada en APS, con uno o dos especialistas de seguimiento en atención secundaria.'],
+ m:['Mediana','9 a 15 puntos','Estables, pero requieren cuidados específicos permanentes o frecuentes para las actividades de la vida diaria o para superar situaciones de discapacidad. Requieren un equipo especializado y multidisciplinario; atención ubicada en el nivel secundario (CDT o CRS), a cargo de un pediatra o médico/a familiar.'],
+ a:['Alta','16 o más puntos','Fragilidad extrema y limitaciones funcionales severas y permanentes. Hospitalizaciones frecuentes por descompensación. Permanecen mucho tiempo a cargo de equipos de atención terciaria, cuidados crónicos u hospitalización domiciliaria, con múltiples especialidades.']};
+const lvOf=t=>t>=16?'a':t>=9?'m':t>=1?'b':'';
+const cxSc=a=>{let t=0,n=0;const ds=PZ.map(d=>{let s=0;for(const i of d.it){const j=a[i.k];if(j!=null&&i.o[j]){s+=i.o[j][1];n++}}t+=s;return s});return {t,n,ds,lv:n===PIT.length?lvOf(t):''}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function renderCx(){
+ const X=S.cx;if(!X.fe)X.fe=today();let q=0;
+ view.innerHTML=`
+ <p class="note ok">Pauta de evaluación de complejidad NANEAS (MINSAL, OT NANEAS 2022, Anexo 4). Marca una alternativa en cada uno de los 11 ítems: la suma de puntos sugiere el nivel de complejidad según la Tabla 3 de la OT. Es una complejidad <b>sugerida</b> que el equipo complementa con su juicio clínico.</p>
+ <details class="blk" open><summary><h2>Identificación</h2></summary><div class="in"><div class="grid">
+  <label class="f">Código o iniciales<input data-x="cod" value="${esc(X.cod)}" autocomplete="off"></label>
+  <label class="f">Tramo de edad<select data-x="tr">${['L0','L1','L2','L3'].map(k=>`<option value="${k}"${X.tr===k?' selected':''}>${TR[k]}</option>`).join('')}</select></label>
+  <label class="f">Fecha de aplicación<input type="date" data-x="fe" value="${esc(X.fe)}"></label>
+  <label class="f">Profesional<input data-x="pro" value="${esc(X.pro)}"></label>
+  <label class="f">Establecimiento<input data-x="est" value="${esc(X.est)}" list="cxEl"><datalist id="cxEl">${S.ests.map(e=>`<option value="${esc(e.nom)}">`).join('')}</datalist></label>
+ </div><p class="sm">Usa un código o iniciales: no ingreses RUT ni nombre completo. Los datos quedan solo en este navegador.</p></div></details>
+ <div class="cxl"><div>${PZ.map((d,di)=>`<details class="blk" open><summary><h2>${di+1} · ${esc(d.d)}</h2><span class="sm"><span data-o="cxd${di}"></span> puntos</span></summary><div class="in">${d.it.map(i=>{q++;return `<fieldset class="it"><legend>${q}. ${esc(i.t)}</legend><p class="sm">${esc(i.df)}</p><div class="op">${i.o.map((o,j)=>`<label><input type="radio" name="${i.k}" value="${j}"${X.a[i.k]===j?' checked':''}><span>${esc(o[0])}</span><b>${o[1]} ${o[1]===1?'punto':'puntos'}</b></label>`).join('')}</div></fieldset>`}).join('')}</div></details>`).join('')}</div>
+ <aside class="res" id="cxr" aria-live="polite"></aside></div>
+ <details class="blk" open><summary><h2>Registro de evaluaciones</h2><span class="sm">Guarda cada evaluación para obtener el catastro por tramo de edad y complejidad</span></summary><div class="in" id="cxreg"></div></details>`;
+ cxRes();cxReg();
+}
+function cxRes(){
+ const X=S.cx,r=cxSc(X.a),L=r.lv?LV[r.lv]:null,falta=PIT.length-r.n;
+ r.ds.forEach((s,i)=>{const n=view.querySelector(`[data-o="cxd${i}"]`);if(n)n.textContent=s});
+ $('#cxr').innerHTML=`<div class="sm">Puntaje total</div><div class="tot">${r.t}<small> / ${PMAX}</small></div>
+  <div class="sc" aria-hidden="true"><i class="b"></i><i class="m"></i><i class="a"></i><s style="left:${Math.min(r.t,PMAX)/PMAX*100}%"></s></div>
+  <div class="scl"><span>1–8</span><span>9–15</span><span>16+</span></div>
+  ${L?`<p class="lvp"><span class="lv ${r.lv}">Complejidad ${L[0].toLowerCase()}</span> <span class="sm">${L[1]}</span></p><p class="sm ds">${esc(L[2])} <i>(Paráfrasis de la Tabla 3, OT NANEAS 2022.)</i></p>`
+   :`<p class="lvp"><b>Faltan ${falta} ${falta===1?'ítem':'ítems'}</b> por responder para sugerir la complejidad.</p>`}
+  <table class="dt">${PZ.map((d,i)=>`<tr><td>${esc(d.d.replace('Necesidad de ',''))}</td><td class="n">${r.ds[i]}</td></tr>`).join('')}</table>
+  <div class="row"><button class="pri" data-cx="save"${L?'':' disabled'}>Guardar en el registro</button><button data-cx="new">Nueva evaluación</button></div><p class="sm" id="cxmsg" role="status"></p>`;
+ kp([[r.n+' / '+PIT.length,'ítems respondidos'],[String(r.t),'puntaje total'],[L?L[0]:'–','complejidad sugerida'],[f0(X.reg.length),'evaluaciones en el registro']]);
+}
+function cxReg(){
+ const R=S.cx.reg,cnt={};for(const x of R)if(x.lv){const k=x.tr+x.lv;cnt[k]=(cnt[k]||0)+1}
+ const c=(t,l)=>cnt[t+l]||0;
+ $('#cxreg').innerHTML=R.length?`<div class="scroll"><table><thead><tr><th>Código</th><th>Fecha</th><th>Tramo</th><th>Establecimiento</th><th>Profesional</th><th class="n">Puntaje</th><th>Complejidad</th><th></th></tr></thead><tbody>
+  ${R.map(x=>`<tr><td>${esc(x.cod||'–')}</td><td>${esc(x.fe)}</td><td>${esc(TR[x.tr]||'')}</td><td>${esc(x.est)}</td><td>${esc(x.pro)}</td><td class="n">${x.t}</td><td><span class="lv ${x.lv}">${LV[x.lv]?LV[x.lv][0]:''}</span></td><td class="c"><button class="del" data-cxdel="${esc(x.id)}" aria-label="Eliminar evaluación">✕</button></td></tr>`).join('')}</tbody></table></div>
+  <h3 class="h3">Conteo por tramo y complejidad</h3>
+  <div class="scroll"><table style="max-width:640px"><thead><tr><th>Tramo</th><th class="n">Baja</th><th class="n">Mediana</th><th class="n">Alta</th><th class="n">Total</th></tr></thead><tbody>
+  ${['L0','L1','L2','L3'].map(t=>`<tr><td>${TR[t]}</td><td class="n">${c(t,'b')}</td><td class="n">${c(t,'m')}</td><td class="n">${c(t,'a')}</td><td class="n h">${c(t,'b')+c(t,'m')+c(t,'a')}</td></tr>`).join('')}</tbody></table></div>
+  <div class="row" style="margin-top:12px"><button data-cx="copy">Copiar registro para Excel</button>
+  <label class="f" style="flex-direction:row;align-items:center;gap:8px">Llevar el conteo al catastro de<select id="cxEst">${S.ests.map(e=>`<option value="${e.id}">${esc(e.nom)}</option>`).join('')}</select></label><button data-cx="tras">Traspasar</button></div>
+  <p class="sm">«Traspasar» reemplaza el catastro (bloque 2) del establecimiento elegido con este conteo, para usarlo en la matriz de programación.</p>
+  <textarea id="cxta" hidden></textarea>`
+  :'<p class="sm">Aún no hay evaluaciones guardadas. Completa la pauta y pulsa «Guardar en el registro».</p>';
+}
+const cxIn=ev=>{if(S.act!=='cx')return;const t=ev.target;
+ if(t.type==='radio'&&t.name){S.cx.a[t.name]=+t.value;cxRes();save();return}
+ if(t.dataset.x){S.cx[t.dataset.x]=t.value;save()}};
+view.addEventListener('input',cxIn);view.addEventListener('change',cxIn);
+view.addEventListener('click',async ev=>{if(S.act!=='cx')return;const b=ev.target.closest('button');if(!b)return;const X=S.cx;
+ const msg=m=>{const s=$('#cxmsg');if(s)s.textContent=m};
+ if(b.dataset.cxdel){X.reg=X.reg.filter(x=>x.id!==b.dataset.cxdel);save();cxReg();cxRes();return}
+ const k=b.dataset.cx;
+ if(k==='save'){const r=cxSc(X.a);if(!r.lv)return;X.reg.push({id:uid(),cod:X.cod||'',tr:X.tr,fe:X.fe||today(),pro:X.pro||'',est:X.est||'',a:{...X.a},t:r.t,lv:r.lv});save();cxReg();cxRes();msg('Evaluación guardada en el registro.');return}
+ if(k==='new'){X.a={};X.cod='';X.fe=today();save();renderCx();window.scrollTo(0,0);return}
+ if(k==='copy'){const head=['Código','Fecha','Tramo','Establecimiento','Profesional',...PIT.map(i=>i.t),'Puntaje total','Complejidad sugerida'];
+  const rows=[head,...X.reg.map(x=>[x.cod,x.fe,TR[x.tr]||'',x.est,x.pro,...PIT.map(i=>{const j=x.a[i.k];return j!=null&&i.o[j]?i.o[j][1]:''}),x.t,LV[x.lv]?LV[x.lv][0]:''])];
+  const txt=tsv(rows);try{await navigator.clipboard.writeText(txt);b.textContent='Copiado'}catch(_){const ta=$('#cxta');ta.hidden=false;ta.value=txt;ta.select();b.textContent='Usa Ctrl+C en el recuadro'}return}
+ if(k==='tras'){const e=S.ests.find(x=>x.id===$('#cxEst').value);if(!e)return;
+  ask(`¿Reemplazar el catastro de «${e.nom}» con el conteo del registro (${X.reg.length} evaluaciones)?`,()=>{const z=()=>({b:0,m:0,a:0});e.cat={L0:z(),L1:z(),L2:z(),L3:z()};for(const x of X.reg)if(x.lv&&e.cat[x.tr])e.cat[x.tr][x.lv]++;e.ej=false;save();S.act=e.id;render()});return}
+});
+
+/* ---------- apoyo al plan consensuado ---------- */
+const PA=[['ali','Alimentación, nutrición y suplementos','I'],['res','Patrón respiratorio','I'],['eli','Eliminación urinaria e intestinal','I'],['pie','Cuidados de la piel','I'],['far','Fármacos, efectos e interacciones','I'],['sue','Sueño y vigilia','I'],['com','Comunicación e interacción social','I'],['fun','Funcionalidad, autocuidado y desarrollo integral','I'],['bucal','Salud bucal','I'],['dol','Dolor','I'],['sex','Sexualidad y afectividad','I'],['inm','Inmunizaciones','I'],['esp','Especialidades y exámenes','I'],['dis','Dispositivos y ayudas técnicas','I'],['rr','Banderas rojas y peligros para la vida','I'],['acc','Prevención de riesgos y accidentes','I'],['edu','Sistema educativo e inclusión','E'],['red','Participación comunitaria, redes y activos','R'],['fam','Familia: factores protectores, capacidades y cuidador/a','F'],['tra','Transición a la adultez y cuidados paliativos','I']];
+const AMB={I:'Individual',F:'Familiar',R:'Red de apoyo social / comunitaria',E:'Educacional / laboral',O:'Otro ámbito'};
+const PD=[['tqt','Traqueostomía','OT NANEAS 2022, Anexo 8'],['ost','Ostomía (gastrostomía, colostomía, ileostomía, urostomía, otras)','OT NANEAS 2022, Anexo 8'],['sc','Vía subcutánea','OT NANEAS 2022, Anexo 8'],['dia','Diálisis peritoneal o hemodiálisis','OT NANEAS 2022, §4.4'],['aatt','Ayudas técnicas','OT NANEAS 2022, Anexo 8']];
+const PC=[
+ ['Neurodesarrollo y neurológicas',[['sd','Síndrome de Down'],['tea','Trastorno del espectro autista'],['rett','Síndrome de Rett'],['pc','Parálisis cerebral'],['epi','Epilepsia'],['otn','Otros trastornos del neurodesarrollo'],['neu','Otras enfermedades neurológicas crónicas'],['enm','Enfermedades neuromusculares*'],['disr','Disrafias espinales']]],
+ ['Cardiovasculares y renales',[['hta','Hipertensión arterial'],['erc','Enfermedad renal crónica'],['cc','Cardiopatía congénita'],['cv','Otras enfermedades cardiovasculares crónicas']]],
+ ['Respiratorias',[['asma','Asma'],['fq','Fibrosis quística'],['resp','Otras enfermedades respiratorias crónicas']]],
+ ['Digestivas, nutrición y metabolismo',[['gi','Enfermedades gastrointestinales crónicas (incluye deglución y reflujo)'],['cel','Enfermedad celíaca'],['ale','Alergias alimentarias'],['eim','Errores innatos y otros trastornos del metabolismo']]],
+ ['Endocrinas',[['hipot','Hipotiroidismo'],['dm1','Diabetes tipo 1'],['dm2','Diabetes tipo 2'],['endo','Otras enfermedades endocrinológicas']]],
+ ['Sensoriales y piel',[['vis','Enfermedades crónicas del sistema visual'],['estr','Estrabismo'],['refr','Errores de refracción'],['oido','Enfermedades crónicas del oído'],['piel','Enfermedades crónicas de piel y mucosas']]],
+ ['Musculoesqueléticas',[['msk','Enfermedades musculoesqueléticas crónicas'],['esco','Escoliosis'],['dlc','Displasia luxante de caderas']]],
+ ['Hematología, inmunidad y oncología',[['hem','Enfermedades hematológicas crónicas'],['inmu','Enfermedades del sistema inmunitario'],['neo','Neoplasias']]],
+ ['Perinatales, genéticas y malformaciones',[['pre','Prematuros'],['gen','Trastornos genéticos'],['mal','Malformaciones congénitas y deformidades']]],
+ ['Situaciones de cuidado',[['pal','Cuidados paliativos'],['hd','Hospitalización domiciliaria'],['o2','Oxigenoterapia ambulatoria'],['vm','Asistencia ventilatoria invasiva o no invasiva'],['quem','Gran quemado'],['otra','Otras condiciones asociadas a NANEAS']]],
+ ['Contexto',[['po','Pueblos originarios'],['mig','Migrantes']]]];
+const PCF=PC.flatMap(g=>g[1]);
+const PND=[...PCF,...PD].reduce((o,x)=>(o[x[0]]=x[1],o),{t:'Todas las condiciones'});
+const K3={P:'Paráfrasis',C:'Cita textual',I:'Propuesta o inferencia'};
+const KN={v:'Qué valorar',r:'Banderas rojas',a:'Acciones propuestas'};
+// [grupo, área, tipo(v/r/a), clase de texto(P/C/I), texto, fuente]
+const O='OT NANEAS 2022',N=O+', §3.1.5 necesidad ',SC='SOCHIPE 2026, Cuidados de NANEAS y sus familias, p. ',RM='Manual REM 2025-2026, Serie P, pp. 48–54';
+const PI=[
+ ['t','ali','v','P','Estado nutricional, crecimiento y vía de alimentación (oral o alternativa, transitoria o permanente); aporte calórico adecuado a la condición, la actividad y el metabolismo, sin descuidar la salud oral.',N+'2'],
+ ['t','ali','a','I','Plan alimentario individual con nutricionista; revisar con trabajador/a social el acceso a fórmulas o leches especiales.','Propuesta a partir de '+O+', §3.1.2'],
+ ['t','res','v','P','Necesidad de equipos de soporte vital o respiratorio (ventilador, aspiración de secreciones, oxígeno) y capacitación de la familia en su uso.',N+'19'],
+ ['t','eli','v','P','Funcionamiento de los órganos de eliminación (intestino, riñón, piel, pulmones) con monitoreo continuo.',N+'17'],
+ ['t','pie','v','P','Indemnidad de la piel en zonas de apoyo de ayudas técnicas, estomas y sitios de inserción de dispositivos.',O+', Anexo 8'],
+ ['t','far','v','P','Fármacos de uso crónico: número, vía, horarios, adherencia y accesibilidad (farmacia habitual, solicitud especial, GES o Ley Ricarte Soto).',O+', Anexo 4 y §3.1.5 necesidad 20'],
+ ['t','far','a','I','Conciliar la lista de fármacos en cada control, con las indicaciones de cada especialista, para detectar duplicidades o interacciones; ante dudas, consultar al equipo tratante o a químico farmacéutico.','Propuesta (inferencia técnica)'],
+ ['t','sue','v','P','Hábitos de descanso y sueño reponedor.',N+'16'],
+ ['t','com','v','P','Comunicación con otros por diversos medios; sentirse comprendido/a y escuchado/a, y ser tomado/a en cuenta en las decisiones sobre su salud según sus capacidades y etapa madurativa.',N+'1 y 15'],
+ ['t','fun','v','P','Habilidades psicomotoras y funcionalidad; minimizar limitaciones y potenciar áreas remanentes; manejo básico de rehabilitación en el hogar.',N+'6 a 8'],
+ ['t','fun','v','P','Juego y actividades recreativas acordes a su condición; autocuidado del NNA y de su familia.',N+'4 y 12'],
+ ['t','bucal','v','P','Mayor riesgo de caries y enfermedad periodontal por higiene deficiente, función muscular (hipotonía o hipertonía) o alteraciones del esmalte; cuidados según la condición.',O+', §3.5 y Tabla 16'],
+ ['t','bucal','a','P','Referir a odontopediatría según el protocolo de referencia y contrarreferencia (atención en sillón o pabellón, con sedación si se requiere).',O+', §3.5.1'],
+ ['t','dol','v','P','Preguntas clave y conductas que sugieran dolor; escala según edad y capacidad (Anexo 10); localización, frecuencia, intensidad, factores que agravan o alivian y duración (crónico si dura más de 3 meses).',O+', §3.8'],
+ ['t','dol','a','P','Pedir al NNA o cuidador/a un registro diario de molestias o dolor y vincular la evaluación con el equipo tratante.',O+', §3.8'],
+ ['t','sex','v','P','Educación sexual integral, gradual y adecuada a su desarrollo; mayor vulnerabilidad al abuso sexual en discapacidad, que se debe considerar en la anamnesis y el examen físico.',O+', §3.9'],
+ ['t','sex','a','P','Entregar herramientas a madres, padres, cuidadores/as y educadores ante conductas sexuales inadecuadas al contexto, sin estigmatizar.',O+', §3.9'],
+ ['t','inm','v','P','Calendario del PNI al día y necesidad de vacunas complementarias según la condición de salud.',O+', §3.6'],
+ ['t','inm','a','P','Si no recibió la vacunación escolar, orientar a un vacunatorio público o en convenio con la SEREMI.',O+', §3.6'],
+ ['t','esp','v','P','Especialistas y fármacos específicos según la patología de base, y periodicidad de controles en el nivel secundario.',N+'20'],
+ ['t','rr','v','P','Información oportuna del equipo a la familia sobre la prevención de situaciones críticas de salud.',N+'21'],
+ ['t','rr','a','I','Acordar con la familia un plan escrito ante descompensación: signos de alarma, a quién llamar, dónde consultar y datos de contacto del equipo tratante.','Propuesta (inferencia técnica)'],
+ ['t','acc','v','P','Vivienda y espacios que frecuenta, con adaptación de barreras de acceso cuando corresponda.',N+'18'],
+ ['t','acc','a','I','Valorar la seguridad del hogar en visita domiciliaria: riesgo de caídas, traslados, equipos eléctricos con respaldo de energía.','Propuesta (inferencia técnica)'],
+ ['t','edu','v','P','Necesidades educativas especiales y modalidad: establecimiento con Programa de Integración Escolar (PIE), escuela especial o escuela o aula hospitalaria.',O+', §5.9'],
+ ['t','edu','a','P','Coordinar con el establecimiento educacional, resguardando los derechos de la Ley 20.370, la Ley 20.422 y el Decreto 83.',O+', §5.9.1'],
+ ['t','edu','a','I','Elaborar con la escuela y la familia un plan de cuidados en el aula (medicación, signos de alarma, ajustes razonables) cuando corresponda.','Propuesta (inferencia técnica)'],
+ ['t','red','v','P','Participación activa en su comunidad y resguardo de su pertenencia cultural.',N+'5'],
+ ['t','red','a','P','Enlazar con sistemas educacionales, redes comunales, agrupaciones de familias y grupos religiosos o espirituales, entre otros.',O+', §5.9'],
+ ['t','red','a','P','Gestionar ayudas técnicas y rehabilitación por GES, Ley Ricarte Soto, SENADIS, JUNAEB, Chile Crece Contigo o Teletón, según requisitos.',O+', §5.6.1, Tablas 30–35'],
+ ['t','red','a','I','Revisar Registro Social de Hogares, credencial de discapacidad y la Red Local de Apoyos y Cuidados (Chile Cuida).','Propuesta (inferencia técnica)'],
+ ['t','fam','v','P','Fase de aceptación del diagnóstico en que se encuentra la familia.',O+', §5.8'],
+ ['t','fam','v','P','Sobrecarga del cuidador/a principal (Escala de Zarit, Anexo 11) y su impacto físico, emocional, económico y en sus otros roles.',O+', §5.8'],
+ ['t','fam','v','P','Cuidador/a responsable, comprometido/a y capacitado/a, capaz de proporcionar un apego seguro.',N+'13'],
+ ['t','fam','a','P','Reuniones del equipo con la familia para delinear el plan, compartir decisiones y aclarar dudas.',O+', §5.8'],
+ ['t','fam','a','P','Acompañar en hospitalizaciones, cirugías y procedimientos; vincular con familias en fases más avanzadas de adaptación, que pueden ser red de apoyo.',O+', §3.1.5 necesidad 14 y §5.8'],
+ ['t','tra','v','P','Desde los 12 años, preparar la transferencia a servicios de adultos (después de los 18 y hasta los 24 en mayor complejidad): automanejo de fármacos, petición de horas, dieta, habilidades sociales, educación sexual y orientación vocacional.',O+', §5.5'],
+ ['t','tra','v','P','Necesidad de cuidados paliativos, de fin de vida y de manejo del dolor físico o emocional.',O+', §3.1.5 necesidad 22 y §5.7'],
+ // Espectro autista
+ ['tea','com','v','P','Dificultades en la comunicación e interacción social, alteraciones sensoriales y conductas repetitivas, con niveles diversos de discapacidad intelectual y funcionalidad.',O+', §4.1'],
+ ['tea','esp','v','P','Nivel de funcionalidad, evaluación por otros especialistas, exámenes complementarios, comorbilidades y periodicidad de controles en nivel secundario.',O+', §4.1'],
+ ['tea','fun','v','P','Asistencia y frecuencia de terapias: terapia ocupacional, fonoaudiología, psicología, psicopedagogía u otras.',O+', §4.1'],
+ ['tea','acc','a','P','Anticipar y preparar al NNA con la familia antes de la atención; espacio lo más neutro posible; diferir el examen físico si no es posible, para no aumentar la desregulación.',O+', §4.1'],
+ ['tea','edu','v','P','Integración y adaptación escolar.',O+', §4.1'],
+ ['tea','fam','v','P','Salud mental (ánimo) del NNA, su cuidador/a y familia; factores de riesgo y protectores.',O+', §4.1'],
+ ['tea','red','v','P','Redes de apoyo y pertenencia a grupos de la sociedad civil.',O+', §4.1'],
+ ['tea','rr','a','P','Ante riesgo psicosocial, activar alertas internas y con el intersector, y contactar al equipo de cabecera del nivel secundario.',O+', §4.1, nota 20'],
+ // Síndrome de Down
+ ['sd','ali','v','P','Evaluación nutricional con curvas específicas (Zemel 2015) e IMC/edad OMS; puede pasar de bajo peso a sobrepeso; obesidad en 30–50% de escolares y adolescentes.',O+', §4.2'],
+ ['sd','ali','a','P','Ante problemas de acople o succión, derivar a clínica de lactancia y a fonoaudiología para evaluar deglución; fomentar la lactancia materna.',O+', §4.2'],
+ ['sd','ali','v','P','25-OH vitamina D anual; ante sospecha de enfermedad celíaca, anticuerpos antitransglutaminasa e IgA.',O+', Tablas 20–21'],
+ ['sd','eli','r','P','Constipación desde recién nacido/a o sin respuesta a tratamiento: sospechar enfermedad de Hirschsprung y derivar rápido a gastroenterología o urgencia.',O+', §4.2'],
+ ['sd','esp','v','P','Calendario de seguimiento: ecocardiograma; audición (emisiones otoacústicas, impedanciometría, PEAT y audiometría); visión anual; hormonas tiroideas al nacer, a los 6 y 12 meses y luego anual; hemograma; perfil lipídico desde los 2 años; radiografía de columna cervical a los 3–5 años.',O+', Tabla 20'],
+ ['sd','sue','v','P','Estudio del sueño (polisomnografía o poligrafía) a los 3–4 años y según clínica.',O+', Tablas 20–21'],
+ ['sd','fun','v','P','Hipotonía, retraso en los hitos del desarrollo y mayor probabilidad de convulsiones, que pueden confundirse con cólicos del lactante.',O+', §4.2'],
+ ['sd','fun','a','P','Derivar a atención o estimulación temprana y luego apoyar la inclusión escolar; promover autonomía y autorreconocimiento.',O+', §4.2 y Tabla 20'],
+ ['sd','bucal','v','P','Hipotonía lingual; ingreso al programa CERO a los 6 meses y evaluación odontológica anual.',O+', §3.5 y Tabla 20'],
+ ['sd','inm','v','P','Vacunas del PNI, vacuna neumocócica 23-valente adicional y anticuerpos monoclonales contra VRS en casos especiales.',O+', Tablas 20–21'],
+ ['sd','fam','a','P','Educación a la familia en cada control; entregar el cuaderno de supervisión de salud y el manual de atención temprana; cuidado del cuidador/a (Edimburgo al nacer, luego Zarit).',O+', Tablas 20–21'],
+ ['sd','rr','r','P','Adolescente con regresión del desarrollo.',O+', Tabla 21'],
+ // Parálisis cerebral
+ ['pc','fun','v','P','Clasificar compromiso funcional (leve, moderado, severo o grave), trastorno motor dominante (espástica, discinética, atáxica o mixta) y zonas afectadas.',O+', Tablas 22–24'],
+ ['pc','fun','v','P','Complicaciones ortopédicas: subluxación, luxación y displasia progresiva de cadera, deformidades del pie y escoliosis.',O+', Tabla 25'],
+ ['pc','fun','a','P','Rehabilitación integral, atención especializada, apoyo psicológico y social, y supervisión de salud continua; activar redes y coordinar con el intersector.',O+', §4.3'],
+ ['pc','ali','v','P','Sialorrea, problemas de deglución y alimentación; retraso del crecimiento por ingesta inadecuada y problemas gastrointestinales.',O+', Tabla 25'],
+ ['pc','eli','v','P','Constipación, reflujo, trastornos de deglución o dolor abdominal recurrente (casi 90%); micciones disfuncionales en 30–60% (enuresis, urgencia, incontinencia).',O+', Tabla 25'],
+ ['pc','res','v','P','Enfermedad pulmonar crónica por aspiración recurrente, escoliosis y descoordinación de los músculos respiratorios.',O+', Tabla 25'],
+ ['pc','dol','v','C','«El dolor en los niños con parálisis cerebral puede pasar desapercibido debido a las dificultades de comunicación.»',O+', Tabla 25'],
+ ['pc','dol','v','P','50–75% refiere dolor y cerca de 25% dolor que limita actividades; puede deberse a distonía, subluxación de cadera o constipación.',O+', Tabla 25'],
+ ['pc','sue','v','P','Problemas de sueño en 23%: transición sueño-vigilia, somnolencia diurna excesiva.',O+', Tabla 25'],
+ ['pc','esp','v','P','Comorbilidades: discapacidad intelectual (cerca de 50%), epilepsia (25–45%), problemas visuales (30%), audición o habla (30–40%), neuroconductuales (25%; hasta 7% en el espectro autista).',O+', Tabla 25'],
+ ['pc','pie','a','I','En quienes no deambulan, valorar la piel en puntos de apoyo y planificar cambios de posición para prevenir lesiones por presión.','Propuesta (inferencia a partir de '+O+', Anexo 8)'],
+ // Enfermedad renal crónica
+ ['erc','ali','v','P','Aporte calórico según estado nutricional y proteico según etapa; restricción de fósforo si hay hiperfosfemia y de potasio si hay hiperkalemia o etapa 5 (desmineralizar verduras: picado, remojo y doble cocción).',O+', §4.4'],
+ ['erc','ali','a','P','Apoyo de trabajador/a social para la adquisición de leches especiales.',O+', §4.4'],
+ ['erc','far','v','P','Suplementos y fármacos indicados por nefrología: ácido fólico, vitaminas D y B12, bicarbonato (alejado de las leches), quelantes de fósforo, calcitriol, hierro, eritropoyetina y hormona de crecimiento subcutáneas.',O+', §4.4'],
+ ['erc','far','r','P','No dar vitamina A (vitaminas ACD o polivitamínicos) en etapas 4 avanzada y 5.',O+', §4.4'],
+ ['erc','far','r','P','Evitar nefrotóxicos: AINE (incluidos COX2; no paracetamol), aminoglicósidos, vancomicina, anfotericina, antivirales (aciclovir, cidofovir, tenofovir, foscarnet), IECA y ARA2, citostáticos y contraste yodado; ajustar dosis si la VFG es menor de 50.',O+', Tabla 28'],
+ ['erc','far','a','P','Educar a la familia para suspender transitoriamente IECA y ARA2 en caso de deshidratación o diarrea (riesgo de falla renal e hiperkalemia).',O+', §4.4'],
+ ['erc','esp','v','P','Presión arterial en cada control; crecimiento, perímetro craneano y desarrollo; controles de nefrología según etapa (1–2 anual, 3 semestral, 4 trimestral, 5 mensual).',O+', §4.4'],
+ ['erc','esp','a','P','Evitar exámenes de sangre frecuentes (anemización) y transfusiones (anticuerpos que dificultan el trasplante).',O+', §4.4'],
+ ['erc','inm','r','P','Con tratamiento inmunosupresor no se administran vacunas de virus vivos atenuados; antes del trasplante, completar calendario con prioridad.',O+', §4.4'],
+ ['erc','acc','a','P','Protección renal: alimentación sana y actividad física, evitar carnes mal cocidas (síndrome hemolítico urémico), tabaco, alcohol y drogas; prevenir injuria renal aguda (hipovolemia, infecciones urinarias).',O+', §4.4'],
+ ['erc','fam','v','P','Detección de sobrecarga de cuidadores y fomento de la escolarización.',O+', §4.4'],
+ // Dispositivos
+ ['tqt','dis','v','P','Número de cánula, uso de válvula de fonación y de filtro humidificador, tipo de fijación, fecha de último cambio de cánula (sugerido cada 30 días o según equipo), frecuencia de aspiración y capacitación de la familia.',O+', Anexo 8'],
+ ['tqt','dis','a','P','Verificar kit de emergencia: bolsa de ventilación manual, cánula del mismo número y una más pequeña, sondas de aspiración, guantes y suero fisiológico; bomba de aspiración funcionando, idealmente con batería de respaldo.',O+', Anexo 8'],
+ ['tqt','res','r','P','Dificultad para ventilar con sudoración, palidez o cianosis; ausencia de la fonación habitual (sospechar oclusión de cánula); auscultación asimétrica o secreciones alteradas.',O+', Anexo 8'],
+ ['tqt','pie','v','P','Collarín limpio, seco y con espacio de un dedo; gasa limpia, cambiada al menos una vez al día tras el baño.',O+', Anexo 8'],
+ ['ost','dis','v','P','Tipo de ostomía y dispositivo, calibre, fecha de instalación o último cambio y de última curación, y características del efluente.',O+', Anexo 8'],
+ ['ost','pie','r','P','Piel periostomal alterada; estoma protruido, dehiscente, oscuro o necrótico; signos de infección, prolapso o granuloma; dispositivo dañado o incompleto.',O+', Anexo 8'],
+ ['ost','dis','a','P','Educar en cuidados y signos de alarma; supervisar técnica de curación y evacuación; curar la zona periostomal; avisar al equipo tratante si se requiere manejo específico.',O+', Anexo 8'],
+ ['sc','dis','v','P','Número y localización de vías, fecha de instalación, número de catéter, fármacos, dosis y horarios; cartilla de zonas de rotación (duración promedio 12 días).',O+', Anexo 8'],
+ ['sc','pie','r','P','Edema indurado, dolor, enrojecimiento o calor local, hematoma, secreción purulenta o fiebre en las últimas 24 horas.',O+', Anexo 8'],
+ ['dia','dis','v','P','Diálisis peritoneal: catéter Tenckhoff cubierto e inmovilizado; solo personal o cuidadores capacitados lo manipulan. Hemodiálisis: no puncionar ni tomar presión en la extremidad con fístula.',O+', §4.4'],
+ ['dia','rr','r','P','En diálisis peritoneal: eritema, secreción, dolor abdominal o fiebre. En hemodiálisis: fiebre sin foco, o fístula con dolor, induración o sin soplo o frémito. Derivar al hospital más cercano y avisar al equipo tratante.',O+', §4.4'],
+ ['dia','red','a','P','Si no hay equipo de diálisis local, la APS apoya las visitas domiciliarias y la coordinación con el centro de referencia.',O+', §4.4'],
+ ['aatt','dis','v','P','Indicación, frecuencia y adherencia de uso, tiempo desde su indicación o último ajuste, efectos no deseados y entrenamiento recibido.',O+', Anexo 8'],
+ ['aatt','dis','r','P','Ayuda técnica en mal estado, que no corresponde a la talla o el peso, o que produce enrojecimiento, lesiones o disconfort en zonas de apoyo.',O+', Anexo 8'],
+ ['aatt','dis','a','P','Educar en mantención y manipulación; supervisar técnica de uso; gestionar evaluación por terapia ocupacional, fonoaudiología o especialidad; hacer seguimiento.',O+', Anexo 8'],
+// ---- ampliación REM P2 + SOCHIPE 2026 + fuentes académicas ----
+ ['t','sue','v','P','Evaluar la calidad del sueño en cada atención e investigar comorbilidades que lo alteran (dolor, reflujo, epilepsia, tos nocturna, constipación, dermatitis).',SC+'303'],
+ ['t','sue','a','P','Plan de sueño acordado con la familia (rutinas, evitar siestas 4 horas antes de acostarse). No usar fármacos hasta descartar otras causas; si se indica melatonina, de grado farmacéutico y como único principio activo.',SC+'303'],
+ ['t','fam','v','P','Salud mental de hermanos/as: suelen asumir roles de cuidado, cambiar rutinas y sentir culpa o vergüenza; la detección precoz puede evitar trastornos ansiosos o depresivos.',SC+'273'],
+ ['t','dol','a','P','Dolor moderado (4–7/10): analgesia pautada con horario y rescates, no solo SOS. Manejo multimodal con medidas no farmacológicas permanentes. En NNA sin comunicación verbal: Paediatric Pain Profile o NCCPC-R.',SC+'351'],
+ ['tea','com','v','P','Alteraciones sensoriales en hasta 90% (hiper o hiposensibilidad).',SC+'258'],
+ ['tea','esp','v','P','70–95% presenta al menos una comorbilidad: TDAH (30–80%), trastornos de conducta, sueño (50–80%), sobrepeso y constipación.',SC+'258'],
+ ['tea','sue','v','P','Insomnio frecuente (61% en un estudio chileno).',SC+'258'],
+ ['tea','ali','v','P','Selectividad alimentaria: apoyo nutricional para complementar déficits por baja ingesta de frutas y verduras.',SC+'258'],
+ ['tea','fun','a','P','Intervenciones conductuales tempranas e intensivas, entrenamiento a padres y apoyos educativos; los fármacos se orientan a síntomas asociados (irritabilidad, agresividad, hiperactividad, sueño).',SC+'258'],
+ ['pc','fun','a','P','Derivar a terapia física y ocupacional al momento del diagnóstico; vigilancia de caderas (en GMFCS V, derivación inicial entre 1 y 4 años).',SC+'330'],
+ ['pc','far','v','P','Antiespásticos sistémicos (baclofeno, tizanidina, dantroleno, benzodiacepinas): vigilar sedación, debilidad y desatención. Toxina botulínica según plan biomecánico.',SC+'330'],
+ ['rett','fun','v','P','Pérdida del habla y del uso propositivo de las manos, estereotipias manuales, hiperventilación; desde los 4 años ataxia y apraxia del tronco.',RM],
+ ['rett','esp','v','I','Vigilar epilepsia, escoliosis, alteraciones respiratorias y del ritmo cardíaco (QT), y estado nutricional con neurología y equipo.','Basado en: Fu C et al. Consensus guidelines on managing Rett syndrome across the lifespan. BMJ Paediatr Open 2020'],
+ ['rett','com','a','I','Favorecer comunicación aumentativa (por ejemplo, por mirada) y evaluar con fonoaudiología.','Basado en: Fu C et al. BMJ Paediatr Open 2020'],
+ ['otn','fun','v','P','Dificultades en funciones intelectuales, motrices, del lenguaje o socialización, iniciadas en el desarrollo.',RM],
+ ['otn','esp','a','I','Evaluación y terapias según área comprometida (psicología, fonoaudiología, terapia ocupacional, psicopedagogía) y apoyos educativos.','Propuesta (inferencia técnica)'],
+ ['epi','rr','r','P','Crisis de más de 5 minutos: estado epiléptico emergente; requiere fármaco de rescate (habitualmente benzodiacepina).',SC+'286'],
+ ['epi','rr','a','I','Plan escrito de manejo de crisis para casa y escuela: proteger de golpes, posición lateral, no introducir objetos en la boca, medir la duración, rescate indicado y cuándo llamar al SAMU 131.','Propuesta (inferencia técnica)'],
+ ['epi','far','v','P','Reacciones adversas a vigilar: ácido valproico (hepatotoxicidad, pancreatitis, trombocitopenia, aumento de peso, hiperamonemia); fenitoína (hipertrofia gingival, hirsutismo, ataxia); carbamazepina y oxcarbazepina (hiponatremia, rash); fenobarbital (somnolencia, agresividad, sueño); levetiracetam (irritabilidad, ánimo); topiramato (nefrolitiasis, baja de peso, acidosis); vigabatrina (campo visual); lamotrigina (rash, Stevens-Johnson).',SC+'297–298'],
+ ['epi','far','r','P','Interacción: con ácido valproico, la lamotrigina se usa en dosis menores (1–5 en vez de 5–15 mg/kg/día).',SC+'298'],
+ ['epi','far','v','P','Privilegiar la monoterapia. En epilepsia farmacorresistente, considerar precozmente dieta cetogénica o cirugía en policlínico especializado.',SC+'292–293'],
+ ['epi','esp','v','P','Las crisis febriles en NANEAS con patología neurológica se consideran complejas y requieren mayor estudio.',SC+'288'],
+ ['epi','bucal','v','P','Agrandamiento gingival.',O+', §3.5'],
+ ['epi','red','a','P','GES: epilepsia no refractaria desde 1 año y menores de 15 años.',O+', Anexo 1'],
+ ['neu','esp','a','I','Seguimiento con neurología y valoración de deglución, respiración, sueño y movilidad según la condición.','Propuesta (inferencia técnica)'],
+ ['enm','res','v','P','Evaluar en el hogar SpO2, CO2 espirado, capacidad vital (lenta o al llanto) y pico flujo tosido.',SC+'179'],
+ ['enm','res','a','P','Reclutamiento de volumen pulmonar con bolsa y válvula unidireccional, tos asistida manual o mecánica, y soporte ventilatorio no invasivo; intervenir si SpO2 <95% con aire ambiente.',SC+'181–183'],
+ ['enm','res','r','P','La oxigenoterapia sin soporte ventilatorio no invasivo puede agravar la hipoventilación en agudizaciones.',SC+'183'],
+ ['enm','esp','v','P','Compromiso cardíaco (miocardiopatía dilatada, arritmias), sobre todo en distrofia de Duchenne.',SC+'177'],
+ ['disr','red','a','P','GES disrafias espinales: tratamiento, reintervenciones y ayudas técnicas; rehabilitación.',O+', Anexo 1'],
+ ['disr','eli','v','P','Vejiga neurogénica: ecografía renal y vesical al nacer; urodinamia en los primeros 6 meses; cateterismo intermitente limpio si el residuo supera 50% de la capacidad esperada.',SC+'314–316'],
+ ['disr','eli','r','P','La sensibilidad disminuida oculta los síntomas urinarios; presiones vesicales altas ponen en riesgo la función renal.',SC+'314–317'],
+ ['disr','acc','r','P','Alta prevalencia de alergia al látex en mielomeningocele.',O+', §3.5'],
+ ['disr','rr','r','I','Con válvula derivativa: cefalea, vómitos, irritabilidad, somnolencia o aumento del perímetro craneano sugieren disfunción: consulta urgente.','Propuesta (inferencia técnica)'],
+ ['disr','pie','a','I','Inspección diaria de la piel en zonas sin sensibilidad para prevenir lesiones por presión y quemaduras.','Propuesta (inferencia técnica)'],
+ ['hta','esp','v','I','Medir la presión arterial con manguito adecuado e interpretarla por percentil según edad, sexo y talla; pesquisar causas secundarias y daño de órgano blanco con especialista.','Basado en: Flynn JT et al. Clinical Practice Guideline for High Blood Pressure in Children and Adolescents. Pediatrics 2017'],
+ ['hta','ali','a','I','Alimentación baja en sodio, actividad física regular y control del peso.','Basado en: Flynn JT et al. Pediatrics 2017'],
+ ['hta','far','r','I','Revisar fármacos que elevan la presión (corticoides, estimulantes, descongestionantes).','Propuesta (inferencia técnica)'],
+ ['cc','red','a','P','GES cardiopatía congénita operable en menores de 15 años: diagnóstico, tratamiento y control médico el primer año post alta.',O+', Anexo 1'],
+ ['cc','inm','v','P','Palivizumab (VRS) para grupos definidos, cubierto por Ley Ricarte Soto.',O+', Anexo 4'],
+ ['cc','ali','v','I','Fatiga o sudoración al alimentarse e incremento ponderal insuficiente.','Propuesta (inferencia técnica)'],
+ ['cc','bucal','a','I','Higiene bucal estricta; profilaxis de endocarditis antes de procedimientos dentales solo en cardiopatías de alto riesgo, según cardiología.','Basado en: Wilson WR et al. AHA Scientific Statement. Circulation 2021'],
+ ['cc','rr','r','I','Cianosis nueva o mayor, dificultad respiratoria, síncope o palpitaciones: derivación urgente.','Propuesta (inferencia técnica)'],
+ ['cv','esp','v','P','Anomalías de vasos, ritmo, válvulas o músculo cardíaco, congénitas o adquiridas.',RM],
+ ['cv','fun','a','I','Actividad física según indicación de cardiología, evitando restricciones innecesarias.','Propuesta (inferencia técnica)'],
+ ['gi','ali','a','P','Si la etapa oral de la deglución está alterada: plan de fonoaudiología; evitar la hiperextensión de cabeza al alimentar.',SC+'196–200'],
+ ['gi','ali','v','I','Signos de trastorno de deglución: tos o atoro al comer, cambio de voz, comidas muy prolongadas, neumonías a repetición.','Propuesta (inferencia técnica)'],
+ ['gi','eli','a','P','Reflujo: cabecera elevada o posición semisentada (30–45°) 30 a 60 minutos tras alimentar; evitar decúbito supino posprandial, humo de tabaco y comidas muy grasas.',SC+'206'],
+ ['gi','far','r','P','Proquinéticos no de rutina; domperidona puede prolongar el QTc (ECG previo).',SC+'206–207'],
+ ['gi','rr','r','I','Ictericia, acolia o coluria: derivar a gastroenterología.','Propuesta (inferencia técnica)'],
+ ['cel','ali','a','I','Dieta estricta sin gluten de por vida, con educación en contaminación cruzada y lectura de etiquetas; seguimiento con nutricionista.','Basado en: Husby S et al. ESPGHAN Guidelines for Diagnosing Coeliac Disease 2020. J Pediatr Gastroenterol Nutr 2020'],
+ ['cel','esp','v','I','Serología de control para adherencia, crecimiento y anemia ferropriva.','Basado en: Husby S et al. JPGN 2020'],
+ ['ale','ali','a','P','APLV: exclusión con fórmula extensamente hidrolizada como primera opción (o dieta materna sin lácteos si hay lactancia exclusiva); fórmula de aminoácidos si no la tolera; no usar fórmulas parcialmente hidrolizadas.',SC+'221–226'],
+ ['ale','ali','v','P','Evaluar tolerancia tras al menos 6 meses de tratamiento y desde los 9–12 meses, para no prolongar dietas restrictivas. Con fórmula de aminoácidos como única fuente, monitorizar calcio, fósforo y fosfatasas alcalinas.',SC+'221–226'],
+ ['ale','rr','a','I','Si hay riesgo de anafilaxia: plan de acción escrito y adrenalina autoinyectable en casa y escuela cuando esté indicada.','Basado en: Muraro A et al. EAACI Guidelines: Anaphylaxis. Allergy 2022'],
+ ['eim','ali','v','P','Dietas restrictivas para enfermedades metabólicas, con seguimiento por especialista.',O+', Anexo 4'],
+ ['eim','rr','r','I','Riesgo de descompensación con ayuno, vómitos o fiebre: tener el protocolo de emergencia del centro tratante y consultar precozmente.','Propuesta (inferencia técnica)'],
+ ['hipot','far','a','I','Levotiroxina diaria en ayunas, separada de soya, hierro y calcio; controles de TSH y T4 libre según endocrinología.','Propuesta (inferencia técnica)'],
+ ['hipot','fun','v','I','En hipotiroidismo congénito, adherencia al tratamiento y evaluación del desarrollo psicomotor.','Propuesta (inferencia técnica)'],
+ ['dm1','red','a','P','GES diabetes mellitus tipo 1 y tipo 2 (cualquier edad).',O+', Anexo 1'],
+ ['dm1','rr','r','I','Hipoglicemia (temblor, sudoración, confusión) o cetoacidosis (vómitos, dolor abdominal, respiración rápida, deshidratación): plan de acción y consulta urgente.','Basado en: ISPAD Clinical Practice Consensus Guidelines 2022'],
+ ['dm1','edu','a','I','Plan de cuidados en la escuela: control de glicemia, insulina, colaciones y actividad física, con personal capacitado.','Basado en: ISPAD 2022'],
+ ['dm1','ali','a','I','Educación en conteo de carbohidratos con nutricionista.','Basado en: ISPAD 2022'],
+ ['dm1','fam','v','I','Carga del autocuidado y salud mental, en especial en adolescentes.','Basado en: ISPAD 2022'],
+ ['dm2','ali','a','I','Cambios de estilo de vida familiar: alimentación, al menos 60 minutos diarios de actividad física, sueño y tiempo de pantalla.','Basado en: OMS. Directrices sobre actividad física y hábitos sedentarios 2020'],
+ ['dm2','esp','v','I','Pesquisar comorbilidades: hipertensión, dislipidemia, hígado graso, apnea del sueño.','Basado en: ISPAD 2022'],
+ ['dm2','red','a','P','GES diabetes mellitus tipo 2 (cualquier edad).',O+', Anexo 1'],
+ ['endo','rr','a','I','En insuficiencia suprarrenal: plan de dosis de estrés y tarjeta de emergencia.','Propuesta (inferencia técnica)'],
+ ['vis','edu','a','I','Ajustes en el aula (ubicación, contraste, material ampliado o braille) y ayudas ópticas.','Propuesta (inferencia técnica)'],
+ ['estr','esp','v','P','El diagnóstico precoz y el manejo oportuno favorecen la visión binocular y evitan la ambliopía.',RM],
+ ['estr','fun','a','I','Apoyar la adherencia a la oclusión o los lentes indicados.','Propuesta (inferencia técnica)'],
+ ['refr','dis','a','I','Uso diario de lentes y renovación según crecimiento; orientar a programas escolares de salud visual (JUNAEB).','Propuesta (inferencia técnica)'],
+ ['oido','red','a','P','GES hipoacusia: audífono o implante coclear en los grupos y plazos definidos.',O+', Anexo 1'],
+ ['oido','com','a','I','Uso y mantención diaria de audífonos o implante; modo de comunicación acordado con la familia (incluida lengua de señas) y ajustes en la escuela.','Propuesta (inferencia técnica)'],
+ ['piel','pie','a','I','Cuidado diario: baño breve con agua tibia, emolientes, fotoprotección, evitar irritantes y vigilar infección.','Propuesta (inferencia técnica)'],
+ ['msk','red','a','P','GES artritis idiopática juvenil.',O+', Anexo 1'],
+ ['msk','fun','v','I','Dolor, rangos articulares, uso de órtesis y participación en actividad física adaptada.','Propuesta (inferencia técnica)'],
+ ['esco','fun','v','P','Deformidad evolutiva que se acentúa con el crecimiento rápido: control con traumatología en esas etapas.',RM],
+ ['esco','res','v','P','La escoliosis contribuye a enfermedad pulmonar crónica en NNA con compromiso neuromotor.',O+', Tabla 25'],
+ ['dlc','fun','a','I','Adherencia al arnés u órtesis indicada y cuidado de la piel bajo el dispositivo.','Propuesta (inferencia técnica)'],
+ ['hem','red','a','P','GES hemofilia (cualquier edad).',O+', Anexo 1'],
+ ['hem','far','r','I','En trastornos de coagulación o plaquetas, evitar ácido acetilsalicílico, AINE e inyecciones intramusculares.','Propuesta (inferencia técnica)'],
+ ['hem','rr','r','I','Sangrado articular (dolor, aumento de volumen), traumatismo de cráneo o sangrado persistente: consulta urgente.','Propuesta (inferencia técnica)'],
+ ['inmu','inm','r','P','Inmunodeficiencias tienen esquemas de vacunación específicos; con inmunosupresión no se administran vacunas de virus vivos atenuados.',O+', §3.6 y §4.4'],
+ ['inmu','acc','a','I','Prevención de infecciones: lavado de manos, vacunación de convivientes, consulta precoz ante fiebre.','Propuesta (inferencia técnica)'],
+ ['inmu','red','a','P','GES VIH y lupus eritematoso sistémico.',O+', Anexo 1'],
+ ['neo','rr','r','I','Fiebre durante quimioterapia es una urgencia (riesgo de neutropenia febril).','Propuesta (inferencia técnica)'],
+ ['neo','edu','a','P','Escuelas y aulas hospitalarias para mantener la escolaridad.',O+', §5.9.2'],
+ ['neo','esp','a','I','Seguimiento de efectos tardíos del tratamiento y apoyo psicosocial a la familia.','Propuesta (inferencia técnica)'],
+ ['pre','esp','v','P','GES del prematuro: retinopatía (fondo de ojo antes de 6 semanas en menores de 1.500 g o 32 semanas), hipoacusia (tamizaje antes del alta) y displasia broncopulmonar (control a 14 días del alta).',O+', Anexo 1'],
+ ['pre','inm','v','P','Recomendaciones de vacunación específicas para prematuros; palivizumab por Ley Ricarte Soto en grupos definidos.',O+', §3.6 y Anexo 4'],
+ ['pre','dol','v','P','Exposición repetida a procedimientos dolorosos: el manejo del dolor siempre es necesario.',O+', §3.8'],
+ ['pre','fun','v','I','Evaluar crecimiento y desarrollo con edad corregida hasta los 2 años.','Propuesta (inferencia técnica)'],
+ ['gen','esp','v','P','Usar curvas de crecimiento específicas cuando existan para la condición.',O+', Anexo 6'],
+ ['gen','fam','a','I','Asesoramiento genético a la familia y seguimiento según guías del síndrome.','Propuesta (inferencia técnica)'],
+ ['mal','red','a','P','GES fisura labiopalatina (confirmación en 15 días y ortopedia prequirúrgica en 45 días) y disrafias espinales.',O+', Anexo 1'],
+ ['fq','res','a','P','Kinesioterapia respiratoria diaria, solución salina hipertónica y dornasa alfa, antibióticos inhalados si hay colonización crónica y tratamiento precoz de exacerbaciones.',SC+'172–173'],
+ ['fq','ali','a','P','Enzimas pancreáticas, dieta hipercalórica e hiperproteica y vitaminas liposolubles; el estado nutricional determina el pronóstico pulmonar.',SC+'173'],
+ ['fq','far','v','P','Terapias moduladoras de CFTR (por ejemplo elexacaftor/tezacaftor/ivacaftor).',SC+'173–174'],
+ ['fq','fam','v','P','Alta carga terapéutica que afecta escolaridad, actividad física, salud mental y economía familiar.',SC+'174–175'],
+ ['fq','tra','a','P','Transición estructurada y progresiva a la atención adulta, con educación en autocuidado.',SC+'174'],
+ ['fq','red','a','P','GES fibrosis quística (cualquier edad).',O+', Anexo 1'],
+ ['asma','red','a','P','GES asma bronquial moderada y grave en menores de 15 años.',O+', Anexo 1'],
+ ['asma','far','a','I','Revisar técnica inhalatoria con aerocámara y adherencia a la terapia de mantención en cada control; plan de acción escrito.','Basado en: Global Initiative for Asthma (GINA) 2024'],
+ ['asma','rr','r','I','Dificultad para hablar o alimentarse, uso de musculatura accesoria o mala respuesta al broncodilatador: urgencia.','Basado en: GINA 2024'],
+ ['resp','res','v','P','En capacidad vital menor de 50%, verificar hipoxemia con saturometría nocturna (SpO2 <93% más de 10% del registro) antes de indicar oxígeno.',SC+'132'],
+ ['resp','acc','a','I','Ambiente libre de humo de tabaco y de leña; vacunas anuales según PNI.','Propuesta (inferencia técnica)'],
+ ['pal','tra','v','P','Identificar el punto de inflexión: tratamiento que deja de funcionar, no recupera su estado basal tras una descompensación, baja de peso pese a intervenciones.',SC+'343'],
+ ['pal','tra','a','P','Objetivos terapéuticos realistas y consensuados con el NNA y su familia, evitando la obstinación terapéutica y el abandono; aplicable también desde APS.',SC+'339'],
+ ['hd','red','v','P','Alternativa a la hospitalización tradicional en cuadros agudos; no equivale a atención domiciliaria.',RM+' y '+O+', §3.7.1'],
+ ['o2','res','v','P','Indicada en insuficiencia respiratoria crónica hipoxémica (fibrosis quística, displasia broncopulmonar, secuelas neurológicas, entre otras).',RM+' y '+S+'132'],
+ ['o2','acc','a','I','Seguridad: sin fumar ni llamas cerca, cilindros fijos, respaldo ante cortes de luz e inscripción como paciente electrodependiente (Ley 21.304).','Propuesta (inferencia técnica)'],
+ ['vm','res','v','P','Si el CO2 es 50 mmHg o más o la SpO2 basal es menor de 95%, soporte ventilatorio por interfaz nasal; termohumidificación cuando se requiere.',SC+'157–163'],
+ ['vm','pie','r','P','Lesiones por presión de la interfaz en el puente nasal: preferir interfaces de mínimo contacto.',SC+'163'],
+ ['vm','acc','a','I','Respaldo eléctrico e inscripción como paciente electrodependiente (Ley 21.304).','Propuesta (inferencia técnica)'],
+ ['quem','pie','a','I','Cuidado de cicatrices (presoterapia, hidratación, fotoprotección), rehabilitación y apoyo en salud mental e imagen corporal.','Propuesta (inferencia técnica)'],
+ ['otra','esp','a','I','Valorar con las áreas transversales y la pauta de complejidad; registrar la condición en el REM P2.','Propuesta (inferencia técnica)'],
+ ['po','red','a','I','Pertinencia cultural: facilitador/a intercultural (PESPI), respeto de prácticas de salud propias y de la lengua de la familia.','Propuesta (inferencia técnica)'],
+ ['mig','red','a','I','Acceso a salud de NNA independiente de su situación migratoria; orientar inscripción y documentación, y mediación lingüística si se requiere.','Propuesta (inferencia técnica)'],
+ ['ost','dis','a','P','Gastrostomía: estoma y piel limpios y secos, fijación adecuada, rotar y revisar el dispositivo según protocolo, educar en administración de alimentación y medicamentos.',SC+'231–236'],
+ ['ost','rr','r','P','Gastrostomía: lesiones periostomales, migración u obstrucción del tubo, filtración alrededor del estoma.',SC+'236']];
+const pkey=i=>'i'+i;
+function renderPl(){
+ const P=S.pl,on=new Set(['t',...P.c,...P.d]);
+ const items=PI.map((x,i)=>[i,...x]).filter(x=>on.has(x[1]));
+ const tg=(arr,g)=>arr.map(([k,n])=>`<button class="tg" data-pg="${g}" data-pk="${k}" aria-pressed="${P[g].includes(k)}">${esc(n)}</button>`).join('');
+ const nsel=Object.keys(P.sel).length;
+ view.innerHTML=`
+ <p class="note ok">Apoyo para elaborar el plan de cuidados integrales consensuado con el NNA y su familia (OT NANEAS 2022, §3.1.5 y Tabla 12). Elige la condición y los dispositivos: aparecen los aspectos a valorar, las banderas rojas y las acciones propuestas por área. Marca las que quieras llevar al plan y complétalo abajo. La OT recuerda que el abordaje se basa en las necesidades de cada NNA, no solo en su condición.</p>
+ <details class="blk" open><summary><h2>Condición y dispositivos</h2><span class="sm">Puedes elegir varias</span></summary><div class="in">
+  <p class="lbl">Condición de base (categorías del REM P2)</p>${PC.map(([g,a])=>`<p class="sm grp">${esc(g)}</p><div class="tgs">${tg(a,'c')}</div>`).join('')}
+  <p class="lbl">Dispositivos y apoyos</p><div class="tgs">${tg(PD,'d')}</div>
+  <p class="sm">Listado de condiciones: Manual REM 2025-2026, Serie P (REM P2), pp. 48–54. *Enfermedades neuromusculares se agregan desde el libro SOCHIPE 2026; en el REM se registran como «otras enfermedades neurológicas crónicas». Las categorías de contexto (pueblos originarios, migrantes) no son condiciones clínicas, pero orientan acciones de pertinencia y acceso.</p>
+  <p class="key"><span><span class="k3 P">P</span>${K3.P} de la fuente</span><span><span class="k3 C">C</span>${K3.C}</span><span><span class="k3 I">I</span>${K3.I} de esta herramienta</span></p>
+ </div></details>
+ <div class="pla">${PA.map(([a,an])=>{const its=items.filter(x=>x[2]===a);if(!its.length)return '';
+  return `<details class="blk" open><summary><h2>${esc(an)}</h2><span class="sm">${its.length} ${its.length===1?'elemento':'elementos'}</span></summary><div class="in">${['r','v','a'].map(t=>{const g=its.filter(x=>x[3]===t);return g.length?`<h3 class="h3 t${t}">${KN[t]}</h3><ul class="pli">${g.map(x=>`<li${x[1]!=='t'?' class="sp"':''}><label><input type="checkbox" data-pi="${x[0]}"${P.sel[pkey(x[0])]?' checked':''} aria-label="Agregar al plan"><span><span class="k3 ${x[4]}" title="${K3[x[4]]}">${x[4]}</span>${x[1]!=='t'?`<b class="ctag">${esc(PND[x[1]])}</b> `:''}${esc(x[5])}<small>${esc(x[6])}</small></span></label></li>`).join('')}</ul>`:''}).join('')}</div></details>`}).join('')}</div>
+ <details class="blk" open id="plb"><summary><h2>Plan de cuidados integrales consensuado</h2><span class="sm">Matriz de la Tabla 12, OT NANEAS 2022</span></summary><div class="in">
+  <div class="grid"><label class="f">Código o iniciales del NNA<input data-y="cod" value="${esc(P.cod)}" autocomplete="off"></label><label class="f">Fecha<input type="date" data-y="fe" value="${esc(P.fe||today())}"></label><label class="f">Participantes (NNA, familia, equipo)<input data-y="par" value="${esc(P.par)}"></label></div>
+  <p class="sm">Usa un código o iniciales: no ingreses RUT ni nombre completo. Prioriza con la familia según importancia, urgencia y factibilidad, y define plazos para revisar logros (OT, §3.1.5).</p>
+  <div id="plt"></div>
+  <label class="f" style="margin-top:12px">Coordinaciones requeridas<textarea data-y="coo" rows="3">${esc(P.coo)}</textarea></label>
+  <div class="row" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><button data-pl="add">+ Agregar fila</button><button data-pl="copy">Copiar plan para Excel o Word</button><button data-pl="clr">Nuevo plan</button></div>
+  <textarea id="plta" hidden></textarea>
+ </div></details>`;
+ plTable();
+ kp([[f0(P.c.length+P.d.length),'condiciones y dispositivos'],[f0(items.length),'elementos sugeridos'],[f0(nsel),'marcados para el plan'],[f0(P.rows.length),'filas en el plan']]);
+}
+function plTable(){
+ const R=S.pl.rows;
+ $('#plt').innerHTML=R.length?`<div class="scroll"><table class="plm"><thead><tr><th>Ámbito</th><th>Problema o necesidad</th><th>Objetivo</th><th>Acciones o actividades</th><th>Plazo</th><th>Responsable</th><th></th></tr></thead><tbody>${R.map((r,i)=>`<tr data-r="${i}"><td><select data-z="am">${Object.entries(AMB).map(([k,v])=>`<option value="${k}"${r.am===k?' selected':''}>${v}</option>`).join('')}</select></td><td><textarea data-z="pr" rows="3">${esc(r.pr)}</textarea></td><td><textarea data-z="ob" rows="3">${esc(r.ob)}</textarea></td><td><textarea data-z="ac" rows="3">${esc(r.ac)}</textarea></td><td><input data-z="pz" value="${esc(r.pz)}"></td><td><input data-z="re" value="${esc(r.re)}"></td><td class="c"><button class="del" data-plr="${i}" aria-label="Eliminar fila">✕</button></td></tr>`).join('')}</tbody></table></div>`
+ :'<p class="sm">Marca elementos arriba o agrega una fila para empezar el plan.</p>';
+}
+const plIn=ev=>{if(S.act!=='pl')return;const t=ev.target,P=S.pl;
+ if(t.dataset.pi!=null&&ev.type==='change'){const i=+t.dataset.pi,k=pkey(i),x=PI[i];
+  if(t.checked){const row={id:uid(),src:k,am:PA.find(a=>a[0]===x[1])[2],pr:x[2]!=='a'?x[4]:'',ob:'',ac:x[2]==='a'?x[4]:'',pz:'',re:''};P.rows.push(row);P.sel[k]=row.id}
+  else{const id=P.sel[k];P.rows=P.rows.filter(r=>r.id!==id);delete P.sel[k]}
+  save();plTable();renderKpPl();return}
+ if(t.dataset.y){P[t.dataset.y]=t.value;save();return}
+ const tr=t.closest('tr[data-r]');if(tr&&t.dataset.z){const r=P.rows[+tr.dataset.r];if(r){r[t.dataset.z]=t.value;save()}}};
+function renderKpPl(){const P=S.pl,on=new Set(['t',...P.c,...P.d]);kp([[f0(P.c.length+P.d.length),'condiciones y dispositivos'],[f0(PI.filter(x=>on.has(x[0])).length),'elementos sugeridos'],[f0(Object.keys(P.sel).length),'marcados para el plan'],[f0(P.rows.length),'filas en el plan']])}
+view.addEventListener('input',plIn);view.addEventListener('change',plIn);
+view.addEventListener('click',async ev=>{if(S.act!=='pl')return;const b=ev.target.closest('button');if(!b)return;const P=S.pl;
+ if(b.dataset.pg){const g=b.dataset.pg,k=b.dataset.pk;P[g]=P[g].includes(k)?P[g].filter(x=>x!==k):[...P[g],k];save();const y=scrollY;renderPl();scrollTo(0,y);return}
+ if(b.dataset.plr!=null){const r=P.rows[+b.dataset.plr];if(r){for(const k in P.sel)if(P.sel[k]===r.id)delete P.sel[k];P.rows.splice(+b.dataset.plr,1);save();const y=scrollY;renderPl();scrollTo(0,y)}return}
+ const k=b.dataset.pl;
+ if(k==='add'){P.rows.push({id:uid(),am:'I',pr:'',ob:'',ac:'',pz:'',re:''});save();plTable();renderKpPl();return}
+ if(k==='clr'){ask('¿Empezar un plan nuevo? Se borran las filas, la identificación y las marcas (no la condición elegida).',()=>{P.rows=[];P.sel={};P.cod='';P.par='';P.coo='';P.fe=today();save();renderPl()});return}
+ if(k==='copy'){const rows=[['Plan de cuidados integrales consensuado NANEAS'],['Código',P.cod||''],['Fecha',P.fe||today()],['Participantes',P.par||''],['Condición y dispositivos',[...P.c,...P.d].map(x=>PND[x]).join(', ')],[],['Ámbito','Problema o necesidad','Objetivo','Acciones o actividades','Plazo','Responsable'],...P.rows.map(r=>[AMB[r.am]||'',r.pr,r.ob,r.ac,r.pz,r.re]),[],['Coordinaciones requeridas',P.coo||''],['Fuente: matriz del plan de cuidados integrales, Tabla 12, OT NANEAS 2022 (MINSAL).']];
+  const txt=tsv(rows);try{await navigator.clipboard.writeText(txt);b.textContent='Copiado'}catch(_){const ta=$('#plta');ta.hidden=false;ta.value=txt;ta.select();b.textContent='Usa Ctrl+C en el recuadro'}return}
+});
 
 /* ---------- diálogos ---------- */
 const dlg=$('#dlg'),dbox=$('#dbox');
