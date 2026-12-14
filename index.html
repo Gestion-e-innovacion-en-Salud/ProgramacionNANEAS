@@ -198,6 +198,20 @@ details.ne>summary{padding:12px 16px}
 .fxt .ctag{display:inline-block;margin:2px 8px 0 0}
 .fxt small{display:block;font-size:12px;color:var(--mut);margin-top:4px}
 .fxl{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}.fxl li{background:var(--bg);border-radius:8px;padding:8px 10px;font-size:15px}.fxl small{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+.dxid{max-width:560px;margin-bottom:4px}
+#dxmsg:empty{display:none}
+.dxg2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 12px}.dxg3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:0 12px}
+.dxb{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px 12px;margin:0 0 12px}
+.dxt{font-weight:700;color:var(--cge);margin:0 0 6px}
+.dxo{display:flex;flex-direction:column;gap:2px}.dxo .ck{align-items:flex-start}.dxo .ck input{margin-top:2px;flex:none}
+.dxlv .dxo,.dxcmp .dxo{flex-direction:row;flex-wrap:wrap;gap:4px 18px}
+.dxpts{max-width:140px;margin-bottom:6px}.dxb textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:6px;padding:7px 8px;background:var(--bg);color:var(--ink)}
+.dxn{min-width:760px;background:var(--bg)}.dxn td{padding:5px 6px}.dxn td.c,.dxn th{text-align:center}.dxn th:nth-child(2),.dxn th:nth-child(7){text-align:left}.dxn td:nth-child(6){border-left:2px solid var(--line)}
+.spn{min-height:34px;width:38px;padding:0;font-weight:700;border-radius:8px}
+.spn[aria-pressed=true].S,.spn.on.S{background:var(--teal);border-color:var(--teal);color:var(--bg)}.spn[aria-pressed=true].P,.spn.on.P{background:#e9b567;border-color:#e9b567;color:#2a1a00}.spn[aria-pressed=true].N,.spn.on.N{background:var(--och);border-color:var(--och);color:var(--onoch)}
+span.spn{display:inline-grid;place-items:center;min-height:24px;width:26px;font-size:13px;margin:0 8px 0 4px;border:1px solid var(--line)}
+.dxp{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:12px 0}.dxp ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.pri2{background:var(--och);border-color:var(--och);color:var(--onoch);font-weight:700}
 .kn.tr{color:var(--rust)}.kn.tv{color:var(--teal)}.kn.ta{color:var(--ink)}
 </style>
 <div class="dlg" id="dlg" role="dialog" aria-modal="true"><div class="box" id="dbox"></div></div>
@@ -211,6 +225,7 @@ details.ne>summary{padding:12px 16px}
   <li>MINSAL (2025). Manual REM 2025-2026, Serie P (REM P2: condiciones de salud de NANEAS bajo control), pp. 48–54.</li>
   <li>Fuentes académicas citadas en elementos «I»: Flynn et al., Pediatrics 2017; Wilson et al., Circulation 2021; Husby et al., JPGN 2020; Muraro et al., Allergy 2022; ISPAD 2022; GINA 2024; Fu et al., BMJ Paediatr Open 2020; OMS 2020.</li>
   <li>Antecedentes para el Plan Integral: OT NANEAS 2022, §3.1.5 (22 necesidades, pp. 89–90); §3.5–3.9; Cap. IV (§4.1–4.4, Tablas 19–28); §5.5–5.9; Anexo 8. Las «propuestas o inferencias» (I) son interpretación técnica de esta herramienta y deben validarse con el equipo. La asignación de cada elemento a una necesidad y subtemática también es interpretación de esta herramienta.</li>
+  <li>Diagnósticos del control NANEAS: estructura y categorías definidas por la autora; las 22 necesidades de cuidado provienen de la OT NANEAS 2022, §3.1.5 (pp. 89–90).</li>
   <li>Tratamiento y seguridad: libro SOCHIPE 2026 (Tabla 2 de terapia anticonvulsivante, p. 122; pp. 118–119, 210, 215–217, 264, 299, 311, 325, 358–361) y guías internacionales citadas en cada fármaco: ISPAD 2022; GINA 2024; NICE NG87; CAMESA (Pringsheim et al. 2011); KDIGO 2024; ESPE/ENDO-ERN 2020; AAP (Bull et al. 2022; Flynn et al. 2017; Baker y Greer 2010); Endocrine Society (Speiser et al. 2018); Birnkrant et al. 2018; AHA (Giglia et al. 2013); EAACI 2021; ESPGHAN/NASPGHAN 2014; ASPEN (Boullata et al. 2017); Lehrnbecher et al. 2023; AAD 2023; alertas FDA (montelukast 2020, toxina botulínica 2009); EMA 2018 (valproato); OMS, Medicación sin daño 2017. La tabla resume efectos y controles frecuentes y no reemplaza la ficha técnica (ISP) ni la indicación del equipo tratante.</li>
   <li>MINSAL (2021). Norma Técnica para la Supervisión de Salud Integral de Niños y Niñas de 0 a 9 años en la APS. §3.3.4 Control de ingreso NANEAS.</li>
   <li>MINSAL (2022). Criterios Técnicos de Programación de Atención Ambulatoria (fuente de la Tabla 4 de la OT).</li>
@@ -382,7 +397,7 @@ addEventListener('pagehide',()=>{if(tSave){clearTimeout(tSave);try{localStorage.
 const cur=()=>S.ests.find(e=>e.id===S.act);
 if(!S.cx||typeof S.cx!=='object')S.cx={};S.cx.a??={};S.cx.reg??=[];S.cx.tr??='L2';
 if(!S.pl||typeof S.pl!=='object')S.pl={};S.pl.c??=[];S.pl.d??=[];S.pl.rows??=[];S.pl.sel??={};
-const HS={cx:'complejidad',pl:'antecedentes-plan'};for(const k in HS)if(location.hash==='#'+HS[k])S.act=k;if(['#plan-consensuado','#plan-necesidades'].includes(location.hash))S.act='pl';
+const HS={cx:'complejidad',pl:'antecedentes-plan',dx:'diagnosticos'};for(const k in HS)if(location.hash==='#'+HS[k])S.act=k;if(['#plan-consensuado','#plan-necesidades'].includes(location.hash))S.act='pl';
 
 /* ---------- cálculo ---------- */
 const sumCat=(e,tr,c)=>{const L=tr==='INF'?['L0','L1','L2']:tr==='ALL'?['L0','L1','L2','L3']:[tr];const C=c==='t'?['b','m','a']:[c];let s=0;for(const l of L)for(const k of C)s+=num(e.cat[l][k]);return s};
@@ -415,7 +430,7 @@ function compute(e){
 const $=s=>document.querySelector(s);
 const view=$('#view');
 function tabs(){
- $('#tabs').innerHTML=`<button role="tab" data-t="svc" aria-selected="${S.act==='svc'}">Consolidado</button><button role="tab" data-t="cx" aria-selected="${S.act==='cx'}">Pauta de complejidad</button><button role="tab" data-t="pl" aria-selected="${S.act==='pl'}">Antecedentes para el Plan Integral</button>`+S.ests.map(e=>`<button role="tab" data-t="${e.id}" aria-selected="${S.act===e.id}">${esc(e.nom||'Sin nombre')}</button>`).join('')+`<button class="add" id="bAdd">+ Establecimiento</button>`;
+ $('#tabs').innerHTML=`<button role="tab" data-t="svc" aria-selected="${S.act==='svc'}">Consolidado</button><button role="tab" data-t="cx" aria-selected="${S.act==='cx'}">Pauta de complejidad</button><button role="tab" data-t="pl" aria-selected="${S.act==='pl'}">Antecedentes para el Plan Integral</button><button role="tab" data-t="dx" aria-selected="${S.act==='dx'}">Diagnósticos del control NANEAS</button>`+S.ests.map(e=>`<button role="tab" data-t="${e.id}" aria-selected="${S.act===e.id}">${esc(e.nom||'Sin nombre')}</button>`).join('')+`<button class="add" id="bAdd">+ Establecimiento</button>`;
  $('#sub').textContent=`Calculadora de horas por prestación, estamento y establecimiento${S.svc?' · '+S.svc:''} · Programación ${S.anio}`;
 }
 $('#tabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
@@ -426,6 +441,7 @@ function kp(items){$('#kp').innerHTML=items.map(([v,l,cl])=>`<div class="${cl||'
 
 function render(){tabs();try{history.replaceState(null,'',HS[S.act]?'#'+HS[S.act]:location.pathname+location.search)}catch(_){}
  if(S.act==='pl'){renderPl();return}
+ if(S.act==='dx'){renderDx();return}
  if(S.act==='cx'){renderCx();return}if(S.act!=='svc'&&!cur())S.act='svc';S.act==='svc'?renderSvc():renderEst(cur());}
 
 const opt=(arr,v)=>arr.map(([k,l])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(l)}</option>`).join('');
@@ -1028,7 +1044,7 @@ function renderPl(){
  const nes=NE.map(([n,tt,q])=>{const its=items.filter(x=>sub[x[2]][3]===n),esp=its.filter(x=>x[1]!=='t').length;
   if(P.fo&&hay&&!esp)return '';
   const op=plOpen[n]!=null?plOpen[n]:esp>0;
-  return `<details class="blk ne" data-ne="${n}"${op?' open':''}><summary><h3 class="neh"><span class="nn">${n}</span>${esc(tt)}</h3><span class="sm">${its.length} ${its.length===1?'elemento':'elementos'}${esp?` · <b class="ctag">${esp} ${esp===1?'específico':'específicos'} de la condición</b>`:''}</span></summary><div class="in">
+  return `<details class="blk ne" data-ne="${n}"${op?' open':''}><summary><h3 class="neh"><span class="nn">${n}</span>${esc(tt)}${S.dx&&S.dx.ne&&S.dx.ne[n]?`<span class="spn ${S.dx.ne[n]} on" title="Diagnóstico: ${SPN[S.dx.ne[n]]}">${S.dx.ne[n]}</span>`:''}</h3><span class="sm">${its.length} ${its.length===1?'elemento':'elementos'}${esp?` · <b class="ctag">${esp} ${esp===1?'específico':'específicos'} de la condición</b>`:''}</span></summary><div class="in">
   <blockquote class="otq"><span class="k3 C" title="Cita textual">C</span>«${esc(q)}»<small>${NEP(n)}</small></blockquote>
   ${PA.filter(p=>p[3]===n).map(p=>{const g0=its.filter(x=>x[2]===p[0]);if(!g0.length)return '';
    return `<h4 class="sbt">${esc(p[1])}</h4>${['r','v','a'].map(t=>{const g=g0.filter(x=>x[3]===t);return g.length?`<p class="kn t${t}">${KN[t]}</p><ul class="pli">${g.map(li).join('')}</ul>`:''}).join('')}`}).join('')}
@@ -1106,6 +1122,79 @@ const open=h=>{dbox.innerHTML='<button class="x" data-close>Cerrar</button>'+h;d
 const close=()=>dlg.classList.remove('on');
 dlg.addEventListener('click',ev=>{if(ev.target===dlg||ev.target.closest('[data-close]'))close()});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape')close()});
+/* ---------- diagnósticos del control NANEAS ---------- */
+const DXO={
+ cmp:[['com','Compensada'],['par','Parcialmente compensada (requiere ajuste de manejo)'],['des','Descompensada (requiere intervención prioritaria / derivación)'],['est','En estudio diagnóstico / confirmación']],
+ tec:[['sin','Sin dependencia tecnológica'],['baj','Usuario(a) de AATT de baja complejidad (fonos, CAA, utensilios, órtesis simple)'],['med','Usuario(a) de AATT de mediana complejidad (silla de ruedas, andador, audífonos)'],['vit','Dependencia tecnológica vital (oxígeno, gastrostomía, ventilación, sonda, aspiración)']],
+ dis:[['sin','Sin situación de discapacidad aparente'],['fis','Física / motora'],['vis','Sensorial visual'],['aud','Sensorial auditiva'],['int','Intelectual'],['psi','Psicosocial / comunicacional'],['mul','Discapacidad múltiple']],
+ rnd:[['vig','Cuenta con credencial RND vigente'],['tra','En trámite de calificación / credencial'],['noi','No iniciada (requiere orientación en APS)'],['na','No aplica']],
+ pb:[['sin','Sin problemas adicionales detectados'],['nut','Alteración nutricional / selectividad alimentaria / malnutrición'],['buc','Patología bucodental / riesgo cariogénico'],['sue','Trastornos del sueño / descanso'],['res','Morbilidad respiratoria recurrente'],['dsm','Rezago o trastorno del desarrollo psicomotor / lenguaje'],['con','Alteración conductual / regulación emocional'],['dol','Dolor agudo o crónico'],['otr','Otro']],
+ aut:[['aut','Autónomo(a) para su edad en AVD.'],['par','Autonomía parcial: requiere supervisión verbal o estructuración de rutinas.'],['mod','Dependencia moderada: requiere asistencia física parcial en alimentación, higiene o vestuario.'],['sev','Dependencia severa / total: requiere asistencia completa del cuidador en AVD.']],
+ red:[['amp','Red familiar amplia y activa (apoyo de relevo disponible)'],['lim','Red familiar funcional pero limitada (cuidador principal con escaso relevo)'],['mon','Familia monoparental con sobrecarga de rol en cuidador(a)'],['ais','Aislamiento social / ausencia de red informal cercana']],
+ bar:[['sin','Sin barreras significativas de acceso'],['hor','Horarios laborales rígidos del cuidador dificultan asistencia a controles'],['eco','Dificultad económica o de traslado / ruralidad / conectividad'],['ing','Insuficiencia de ingresos o espera de subsidios sociales']],
+ amb:[['sin','Vivienda adecuada y segura'],['con','Contaminación intradomiciliaria (combustión a leña, humedad, hongos, tabaquismo)'],['hac','Hacinamiento o falta de servicios básicos'],['arq','Barreras arquitectónicas de acceso en el hogar']],
+ vul:[['sin','Sin indicadores de vulnerabilidad psicosocial aguda'],['zar','Estrés o sobrecarga del cuidador (Zarit alterado)'],['esc','Rezago o dificultad de inclusión escolar / PIE'],['rie','Riesgo psicosocial / vulneración de derechos (requiere activación de red)']]};
+const DXM=['tec','dis','pb','red','bar','amb','vul'];/* selección múltiple; 'sin' es excluyente */
+const DXN=['Comunicación y sentirse comprendido','Alimentación y nutrición, incluida la salud oral','Afecto y seguridad en las relaciones','Recreación y juego','Participación comunitaria y pertenencia cultural','Habilidades psicomotoras y funcionalidad','Minimizar limitaciones y potenciar capacidades','Rehabilitación en el hogar u otros espacios','Ser reconocido/a como persona única; autonomía','Sexualidad y afectividad según su desarrollo','Inserción escolar','Autocuidado del NNA y la familia','Cuidador/a responsable, comprometido/a y capacitado/a','Acompañamiento en momentos difíciles','Ser escuchado/a en las decisiones sobre su salud','Descanso y sueño reponedor','Funciones fisiológicas y eliminación','Vivienda y accesibilidad de los espacios','Equipos y ayudas técnicas','Cuidados de especialistas y fármacos','Información oportuna del equipo de salud','Manejo del dolor; cuidados al final de la vida'];
+const SPN={S:'Satisfecha',P:'Parcialmente satisfecha',N:'No satisfecha'};
+const DX0=()=>({cod:'',fe:today(),pts:'',lv:'',cond:'',cmp:'',tec:[],dis:[],rnd:'',pb:[],pbO:'',aut:'',red:[],bar:[],amb:[],vul:[],ne:{}});
+const dxm=m=>{const s=$('#dxmsg');if(s)s.textContent=m};
+const dxPri=X=>DXN.map((n,i)=>[i+1,n,X.ne[i+1]]).filter(x=>x[2]==='P'||x[2]==='N');
+function renderDx(){
+ if(!S.dx||typeof S.dx!=='object')S.dx=DX0();const X=S.dx;for(const k of DXM)X[k]??=[];X.ne??={};
+ const opt=(g,multi)=>DXO[g].map(([k,n])=>`<label class="ck"><input type="${multi?'checkbox':'radio'}" name="dx${g}" data-dx="${g}" value="${k}"${(multi?X[g].includes(k):X[g]===k)?' checked':''}> ${esc(n)}</label>`).join('');
+ const box=(t,g,m,ex='')=>`<div class="dxb"><p class="dxt">${esc(t)}</p><div class="dxo">${opt(g,m)}</div>${ex}</div>`;
+ const lvB=[['b','Baja'],['m','Mediana'],['a','Alta']].map(([k,n])=>`<label class="ck"><input type="radio" name="dxlv" data-dx="lv" value="${k}"${X.lv===k?' checked':''}> ${n}</label>`).join('');
+ const pr=dxPri(X),half=[0,11];
+ const nrow=i=>{const v=X.ne[i];return `<td class="c">${i}</td><td>${esc(DXN[i-1])}</td>${['S','P','N'].map(s=>`<td class="c"><button class="spn ${s}" data-ne="${i}" data-s="${s}" aria-pressed="${v===s}" aria-label="${i}. ${esc(DXN[i-1])}: ${SPN[s]}">${s}</button></td>`).join('')}`};
+ const plD=S.pl&&S.pl.dt?[...(S.pl.dt.dep||[]).filter(k=>k!=='no').map(k=>(DEP.find(d=>d[0]===k)||[])[1]),...(S.pl.dt.aatt||[]).filter(k=>k!=='no').map(k=>'AATT '+((AAT.find(d=>d[0]===k)||[])[1]||'').toLowerCase())].filter(Boolean):[];
+ view.innerHTML=`
+ <p class="note ok">Registro de los diagnósticos del control de salud NANEAS: complejidad, condición, compensación, tecnología, discapacidad, problemas de salud, autonomía, diagnóstico social y estado de las 22 necesidades de cuidado (OT NANEAS 2022, §3.1.5). Las necesidades marcadas P o N pasan a la priorización del plan.</p>
+ <div class="grid dxid"><label class="f">Código o iniciales del NNA<input data-dxf="cod" value="${esc(X.cod)}" autocomplete="off"></label><label class="f">Fecha del control<input type="date" data-dxf="fe" value="${esc(X.fe||today())}"></label></div>
+ <p class="sm">Usa un código o iniciales: no ingreses RUT ni nombre completo.</p>
+ <p id="dxmsg" class="note" role="status"></p>
+ <section class="pz pz1"><h2 class="pzh"><span class="pzn">1</span>Nivel de complejidad, condición de base, compensación, tecnología y discapacidad</h2>
+  <div class="dxg2">
+   <div class="dxb dxlv"><p class="dxt">Nivel de complejidad</p><label class="f dxpts">Puntaje<input type="number" min="0" data-dxf="pts" value="${esc(X.pts)}"></label><div class="dxo">${lvB}</div><button class="addr" data-dxa="cx">Traer de la Pauta de complejidad</button></div>
+   <div class="dxb"><p class="dxt">Condición de base</p><label class="f" aria-label="Condición de base"><textarea data-dxf="cond" rows="3">${esc(X.cond)}</textarea></label><button class="addr" data-dxa="pl">Traer condiciones de Antecedentes</button></div>
+  </div>
+  <div class="dxcmp">${box('Compensación','cmp',false)}</div>
+  <div class="dxg3">${box('Dependencia de tecnología de apoyo','tec',true,plD.length?`<p class="sm">Registrado en Antecedentes: ${esc(plD.join(', '))}.</p>`:'')}${box('Situación de discapacidad','dis',true)}${box('Estado en Registro Nacional de la Discapacidad (RND / COMPIN)','rnd',false)}</div>
+ </section>
+ <section class="pz pz1"><h2 class="pzh"><span class="pzn">2</span>Problemas de salud detectados y nivel de autonomía</h2>
+  <div class="dxg2">${box('Problemas de salud asociados detectados (selección múltiple)','pb',true,X.pb.includes('otr')?`<label class="f">Otro<input data-dxf="pbO" value="${esc(X.pbO)}"></label>`:'')}${box('Nivel de autonomía (acorde a edad cronológica)','aut',false)}</div>
+ </section>
+ <section class="pz pz1"><h2 class="pzh"><span class="pzn">3</span>Diagnóstico social, determinantes sociales y ambientales</h2>
+  <div class="dxg2">${box('Estructura y red de apoyo familiar','red',true)}${box('Barreras laborales, económicas o de acceso','bar',true)}${box('Determinantes ambientales y de vivienda','amb',true)}${box('Vulnerabilidad psicosocial','vul',true)}</div>
+ </section>
+ <section class="pz pz2"><h2 class="pzh"><span class="pzn">4</span>Diagnósticos según las 22 necesidades de cuidado</h2>
+  <p class="sm"><b>S</b> = satisfecha · <b>P</b> = parcialmente satisfecha · <b>N</b> = no satisfecha. Las necesidades marcadas P o N pasan a la priorización. Toca de nuevo una letra para borrarla.</p>
+  <div class="scroll"><table class="dxn"><thead><tr><th>N.º</th><th>Necesidad</th><th>S</th><th>P</th><th>N</th><th>N.º</th><th>Necesidad</th><th>S</th><th>P</th><th>N</th></tr></thead><tbody>${Array.from({length:11},(_,r)=>`<tr>${nrow(r+1)}${nrow(r+12)}</tr>`).join('')}</tbody></table></div>
+  <div class="dxp"><p class="dxt">Necesidades a priorizar (${pr.length})</p>${pr.length?`<ul>${pr.map(([i,n,v])=>`<li><span class="spn ${v} on">${v}</span>${i}. ${esc(n)}</li>`).join('')}</ul>`:'<p class="sm">Aún no hay necesidades marcadas P o N.</p>'}</div>
+ </section>
+ <div class="row" style="display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px"><button data-dxa="copy" class="pri2">Copiar diagnósticos para la ficha</button><button data-dxa="clr">Nuevo diagnóstico</button></div>
+ <textarea id="dxta" hidden></textarea>`;
+ kp([[X.lv?LV[X.lv][0]:'—','nivel de complejidad'],[f0(X.pb.filter(k=>k!=='sin').length),'problemas de salud'],[f0(Object.keys(X.ne).length)+'/22','necesidades evaluadas'],[f0(pr.length),'necesidades a priorizar']]);
+}
+const dxTxt=()=>{const X=S.dx,nm=(g,k)=>(DXO[g].find(o=>o[0]===k)||[])[1]||'',ls=g=>X[g].map(k=>nm(g,k)+(g==='pb'&&k==='otr'&&X.pbO?': '+X.pbO:'')).join('; ');
+ const L=['DIAGNÓSTICOS DEL CONTROL NANEAS',`Código: ${X.cod||''}   Fecha: ${X.fe||''}`,'','1. Complejidad, condición, compensación, tecnología y discapacidad',`Nivel de complejidad: ${X.lv?LV[X.lv][0]:''}${X.pts!==''?' (puntaje '+X.pts+')':''}`,`Condición de base: ${X.cond||''}`,`Compensación: ${nm('cmp',X.cmp)}`,`Dependencia de tecnología de apoyo: ${ls('tec')}`,`Situación de discapacidad: ${ls('dis')}`,`RND / COMPIN: ${nm('rnd',X.rnd)}`,'','2. Problemas de salud y autonomía',`Problemas de salud asociados: ${ls('pb')}`,`Nivel de autonomía: ${nm('aut',X.aut)}`,'','3. Diagnóstico social y determinantes',`Red de apoyo familiar: ${ls('red')}`,`Barreras de acceso: ${ls('bar')}`,`Ambiente y vivienda: ${ls('amb')}`,`Vulnerabilidad psicosocial: ${ls('vul')}`,'','4. Necesidades de cuidado (S/P/N)',...DXN.map((n,i)=>`${i+1}. ${n}: ${X.ne[i+1]?X.ne[i+1]+' ('+SPN[X.ne[i+1]]+')':'sin evaluar'}`),'',`Necesidades a priorizar: ${dxPri(X).map(([i,n,v])=>i+' '+n+' ('+v+')').join('; ')||'ninguna'}`,'','Fuente: necesidades de cuidado, OT NANEAS 2022 (MINSAL), §3.1.5.'];
+ return L.join('\n')};
+view.addEventListener('change',ev=>{if(S.act!=='dx')return;const t=ev.target,X=S.dx;
+ if(t.dataset.dx){const g=t.dataset.dx,v=t.value;
+  if(DXM.includes(g)){let a=X[g].filter(x=>x!==v);if(t.checked)a=v==='sin'?['sin']:[...a.filter(x=>x!=='sin'),v];X[g]=a}else X[g]=v;
+  save();const y=scrollY;renderDx();scrollTo(0,y)}});
+view.addEventListener('input',ev=>{if(S.act!=='dx')return;const t=ev.target;if(t.dataset.dxf){S.dx[t.dataset.dxf]=t.value;save()}});
+view.addEventListener('click',async ev=>{if(S.act!=='dx')return;const b=ev.target.closest('button');if(!b)return;const X=S.dx;
+ if(b.dataset.ne){const i=b.dataset.ne,s=b.dataset.s;if(X.ne[i]===s)delete X.ne[i];else X.ne[i]=s;save();const y=scrollY;renderDx();scrollTo(0,y);return}
+ const k=b.dataset.dxa;if(!k)return;
+ if(k==='cx'){let r=cxSc(S.cx.a),src='la evaluación en curso';if(!r.lv){const g=[...S.cx.reg].reverse().find(x=>X.cod&&x.cod===X.cod)||S.cx.reg[S.cx.reg.length-1];if(g){r={t:g.t,lv:g.lv};src='el registro ('+(g.cod||'sin código')+', '+g.fe+')'}}
+  if(!r.lv){dxm('La Pauta de complejidad no tiene una evaluación completa ni registros guardados.');return}
+  X.pts=String(r.t);X.lv=r.lv;save();renderDx();dxm('Puntaje traído desde '+src+'.');return}
+ if(k==='pl'){const n=(S.pl.c||[]).map(c=>PND[c]).filter(Boolean);if(!n.length){dxm('No hay condiciones elegidas en Antecedentes para el Plan Integral.');return}X.cond=n.join(', ');save();renderDx();return}
+ if(k==='copy'){const txt=dxTxt();try{await navigator.clipboard.writeText(txt);b.textContent='Copiado'}catch(_){const ta=$('#dxta');ta.hidden=false;ta.value=txt;ta.select();b.textContent='Usa Ctrl+C en el recuadro'}return}
+ if(k==='clr'){ask('¿Empezar un diagnóstico nuevo? Se borran todos los datos de esta página.',()=>{S.dx=DX0();save();renderDx()});return}
+});
+
 function ask(msg,ok){open(`<h2>Confirmar</h2><p>${esc(msg)}</p><div class="row"><button id="aOk" style="background:var(--rust);color:#fff;border-color:var(--rust)">Sí, continuar</button><button data-close>Cancelar</button></div>`);$('#aOk').onclick=()=>{close();ok()}}
 
 $('#bHow').onclick=()=>open(`<h2>Cómo se calcula</h2>
