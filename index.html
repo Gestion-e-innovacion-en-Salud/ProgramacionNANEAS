@@ -399,8 +399,8 @@ function newEst(nom,com,ej){
 /* ---------- estado ---------- */
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(_){}
-if(!S||!Array.isArray(S.ests)||!S.ests.length){const e=newEst('CESFAM de ejemplo','Comuna de ejemplo',true);S={v:1,svc:'',anio:2027,ests:[e],act:e.id};}
-if(S.svc==='Servicio de Salud Chiloé')S.svc='';for(const e of S.ests)if(e.ej&&e.com==='Castro')e.com='Comuna de ejemplo';
+if(!S||!Array.isArray(S.ests)||!S.ests.length){const e=newEst('Programación y dotación NANEAS','Comuna de ejemplo',true);S={v:1,svc:'',anio:2027,ests:[e],act:e.id};}
+if(S.svc==='Servicio de Salud Chiloé')S.svc='';for(const e of S.ests)if(e.ej&&e.com==='Castro')e.com='Comuna de ejemplo';for(const e of S.ests)if(e.nom==='CESFAM de ejemplo')e.nom='Programación y dotación NANEAS';
 for(const e of S.ests){const p=e.prm||(e.prm={});if(p.dias==null){p.dias=220;p.hdj=8.05;for(const k in e.of)if(e.of[k]!=='')e.of[k]=Math.round(num(e.of[k])/44*100)/100;}delete p.dh;delete p.vac;delete p.adm;delete p.cap;delete p.aus;delete p.jor;}
 let tSave=0;const save=()=>{clearTimeout(tSave);tSave=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}},400)};
 addEventListener('pagehide',()=>{if(tSave){clearTimeout(tSave);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}}});
