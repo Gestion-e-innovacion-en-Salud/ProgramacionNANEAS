@@ -213,6 +213,8 @@ span.spn{display:inline-grid;place-items:center;min-height:24px;width:26px;font-
 .dxp{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:12px 0}.dxp ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .pri2{background:var(--och);border-color:var(--och);color:var(--onoch);font-weight:700}
 #pcimsg:empty{display:none}
+.conf{background:var(--ochs);border-left:4px solid var(--och);border-radius:6px;padding:10px 14px;font-size:14px;margin:4px 0 12px}
+.aid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:8px 12px}.aif{display:flex;flex-direction:column;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px}.aif.w2{grid-column:1/-1}.ail{font-weight:700;color:var(--cge);font-size:14px}.aif.ro .aiv{font-size:14px;color:var(--mut);font-style:italic;padding:7px 0}
 .imp{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:4px}.imp li{background:var(--soft);border-radius:8px;padding:6px 10px;font-size:15px}.imp small{display:block;font-size:12px;color:var(--mut)}.imp .addr{margin-left:6px}.imp .addr:disabled{color:var(--mut);cursor:default}.nw{white-space:nowrap}
 .pcm{min-width:1100px;background:var(--bg)}.pcm td,.pcm th.amb{vertical-align:top;padding:5px 4px}
 .pcm th.amb{background:var(--soft);font-size:14px;color:var(--ink);width:130px;position:static}.pcm th.amb .addr{display:block;margin-top:6px}
@@ -1210,12 +1212,13 @@ view.addEventListener('click',async ev=>{if(S.act!=='dx')return;const b=ev.targe
 const AMBL={I:'Individual',F:'Familiar',R:'Red de apoyo social o comunitaria',E:'Educacional o laboral',O:'Otro ámbito'};
 const STL={P:'Pendiente',C:'En curso',L:'Logrado'};
 const BEN=[['rnd','Credencial de discapacidad (RND)'],['est','Estipendio dependencia severa'],['chc','Chile Cuida / credencial de cuidador/a'],['pen','Pensión'],['otr','Otro']];
-const PCI0=()=>({cod:'',fe:today(),rows:[],hor:'',ver:'',int:'',ben:[],benO:'',cons:'',conQ:'',conF:'',bar:'',planB:'',conf:'',pnm:'',pnM:'',cesI:'',urg:'',telC:'',telU:''});
+const PRG=[['chcc','Chile Crece Contigo'],['sala','Sala de estimulación'],['dep','Dependencia severa'],['ira','Sala IRA/ERA'],['sm','Salud mental'],['pie','PIE / escuela'],['ges','GES / Ley 20.850'],['otr','Otro']];
+const PCI0=()=>({cod:'',fe:today(),est:'',rel:'',ges:'',cooS:'',cab:'',prog:[],progO:'',pue:'',fac:false,par:'',rows:[],hor:'',ver:'',int:'',ben:[],benO:'',cons:'',conQ:'',conF:'',bar:'',planB:'',conf:'',pnm:'',pnM:'',cesI:'',urg:'',telC:'',telU:''});
 let pciRf=false;
 const pcm=m=>{const s=$('#pcimsg');if(s)s.textContent=m};
 const neAmb=n=>(PA.find(p=>p[3]===n)||[0,0,'I'])[2];
 function renderPci(){
- if(!S.pci||typeof S.pci!=='object')S.pci=PCI0();const X=S.pci;X.rows??=[];X.ben??=[];
+ if(!S.pci||typeof S.pci!=='object')S.pci=PCI0();const X=S.pci;X.rows??=[];X.ben??=[];X.prog??=[];
  for(const a of Object.keys(AMBL))if(!X.rows.some(r=>r.am===a))X.rows.push({id:uid(),am:a,ne:'',me:'',fa:'',eq:'',rp:'',st:''});
  const has=k=>X.rows.some(r=>r.src===k);
  const dx=S.dx&&S.dx.ne?dxPri(S.dx):[];
@@ -1228,8 +1231,22 @@ function renderPci(){
  const conf=+X.conf||0;
  view.innerHTML=`
  <p class="note ok">Plan de cuidados integrales consensuado con el NNA y su familia (OT NANEAS 2022, §3.1.5 y Tabla 12). Puedes traer a la matriz las necesidades a priorizar de «Diagnósticos del control NANEAS» y los elementos marcados en «Antecedentes para el Plan Integral».</p>
- <div class="grid dxid"><label class="f">Código o iniciales del NNA<input data-pf="cod" value="${esc(X.cod)}" autocomplete="off"></label><label class="f">Fecha<input type="date" data-pf="fe" value="${esc(X.fe||today())}"></label></div>
- <p class="sm">Usa un código o iniciales: no ingreses RUT ni nombre completo.</p>
+ <section class="pz pz1"><h2 class="pzh"><span class="pzn">A</span>Identificación y equipo</h2>
+  <div class="conf" role="note"><b>Aviso de confidencialidad.</b> Esta sección se presenta como referencia de los antecedentes que deben considerarse al elaborar el plan de cuidados. No deben ingresarse en esta herramienta datos personales ni sensibles que permitan identificar al niño, niña o adolescente o a su familia, tales como nombre, RUT, número de ficha, fecha de nacimiento, domicilio o teléfono, en resguardo de la Ley N.º 19.628 sobre protección de la vida privada y de la Ley N.º 20.584 sobre derechos y deberes de los pacientes. Dichos antecedentes deben registrarse exclusivamente en la ficha clínica del establecimiento. Por ese motivo, los campos marcados como «Registrar en la ficha clínica» no admiten escritura. La información de los demás campos se almacena únicamente en el navegador de este equipo.</div>
+  <div class="aid">
+   ${['Nombre del NNA','Fecha de nacimiento / edad','RUT / N.º de ficha','Cuidador/a principal y teléfono'].map(t=>`<div class="aif ro"><span class="ail">${t}</span><span class="aiv">Registrar en la ficha clínica</span></div>`).join('')}
+   <label class="aif"><span class="ail">Código o iniciales del NNA</span><input data-pf="cod" value="${esc(X.cod)}" autocomplete="off"></label>
+   <label class="aif"><span class="ail">Fecha de elaboración</span><input type="date" data-pf="fe" value="${esc(X.fe||today())}"></label>
+   <label class="aif"><span class="ail">Establecimiento y sector</span><input data-pf="est" value="${esc(X.est)}"></label>
+   <label class="aif"><span class="ail">Red de apoyo o relevo</span><input data-pf="rel" value="${esc(X.rel)}" placeholder="Indicar vínculo (por ejemplo, abuela), sin nombres"></label>
+   <label class="aif"><span class="ail">Gestor/a de caso (enfermero/a)</span><input data-pf="ges" value="${esc(X.ges)}"></label>
+   <label class="aif"><span class="ail">Coordinador/a de enlace con nivel secundario</span><input data-pf="cooS" value="${esc(X.cooS)}"></label>
+   <label class="aif w2"><span class="ail">Equipo de cabecera</span><input data-pf="cab" value="${esc(X.cab)}"></label>
+  </div>
+  <div class="dxb" style="margin-top:12px"><p class="dxt">Programas en que participa (sus objetivos se integran en este plan)</p><div class="cks">${PRG.map(([k,n])=>`<label class="ck"><input type="checkbox" data-pg2="${k}"${X.prog.includes(k)?' checked':''}> ${n}</label>`).join('')}</div>${X.prog.includes('otr')?`<label class="f">Otro programa<input data-pf="progO" value="${esc(X.progO)}"></label>`:''}</div>
+  <div class="dxg2"><div class="dxb"><p class="dxt">Pueblo originario / idioma</p><label class="f" aria-label="Pueblo originario o idioma"><input data-pf="pue" value="${esc(X.pue)}"></label><label class="ck" style="margin-top:6px"><input type="checkbox" data-pfc="fac"${X.fac?' checked':''}> Requiere facilitador/a intercultural</label></div>
+   <div class="dxb"><p class="dxt">Participaron en la elaboración</p><label class="f" aria-label="Participaron en la elaboración"><input data-pf="par" value="${esc(X.par)}" placeholder="Indicar roles (por ejemplo, NNA, madre, enfermera, nutricionista)"></label></div></div>
+ </section>
  <p id="pcimsg" class="note" role="status"></p>
  <details class="blk" ${dx.length||sel.length?'open':''}><summary><h2>Traer a la matriz</h2><span class="sm">${dx.length} necesidades a priorizar · ${sel.length} elementos marcados</span></summary><div class="in">
   <p class="lbl">Necesidades a priorizar (Diagnósticos del control NANEAS)</p>
@@ -1267,7 +1284,7 @@ function renderPci(){
  kp([[f0(filled.length),'filas con contenido'],[f0(X.rows.filter(r=>r.st==='C').length),'en curso'],[f0(X.rows.filter(r=>r.st==='L').length),'logradas'],[conf?conf+'/10':'—','confianza de la familia']]);
 }
 const pciRows=()=>{const X=S.pci,nm=k=>(BEN.find(b=>b[0]===k)||[])[1]||'';
- return [['Plan de cuidados integrales NANEAS'],['Código',X.cod||''],['Fecha',X.fe||''],[],['E. Matriz del plan'],['Ámbito','Necesidad o problema','Meta acordada','Qué hará la familia o el NNA','Qué hará el equipo o la red','Responsable y plazo','Estado'],
+ return [['Plan de cuidados integrales NANEAS'],[],['A. Identificación y equipo'],['Nombre del NNA','(registrar en la ficha clínica)'],['Fecha de nacimiento / edad','(registrar en la ficha clínica)'],['RUT / N.º de ficha','(registrar en la ficha clínica)'],['Cuidador/a principal y teléfono','(registrar en la ficha clínica)'],['Código o iniciales',X.cod||''],['Fecha de elaboración',X.fe||''],['Establecimiento y sector',X.est||''],['Red de apoyo o relevo',X.rel||''],['Gestor/a de caso (enfermero/a)',X.ges||''],['Coordinador/a de enlace con nivel secundario',X.cooS||''],['Equipo de cabecera',X.cab||''],['Programas en que participa',(X.prog||[]).map(k=>((PRG.find(p=>p[0]===k)||[])[1]||'')+(k==='otr'&&X.progO?': '+X.progO:'')).join('; ')],['Pueblo originario / idioma',(X.pue||'')+(X.fac?' (requiere facilitador/a intercultural)':'')],['Participaron en la elaboración',X.par||''],[],['E. Matriz del plan'],['Ámbito','Necesidad o problema','Meta acordada','Qué hará la familia o el NNA','Qué hará el equipo o la red','Responsable y plazo','Estado'],
  ...Object.keys(AMBL).flatMap(a=>X.rows.filter(r=>r.am===a&&(r.ne||r.me||r.fa||r.eq||r.rp||r.st)).map(r=>[AMBL[a],r.ne,r.me,r.fa,r.eq,r.rp,STL[r.st]||''])),[],
  ['F. Coordinaciones requeridas'],['Horizontal',X.hor],['Vertical',X.ver],['Intersector',X.int],['Beneficios',X.ben.map(k=>nm(k)+(k==='otr'&&X.benO?': '+X.benO:'')).join('; ')],['Consentimiento para compartir información',X.cons==='si'?'Sí':X.cons==='no'?'No':'','Con quién: '+(X.conQ||''),'Fecha: '+(X.conF||'')],[],
  ['G. Barreras, plan B y confianza'],['Principal barrera prevista',X.bar],['Plan B o apoyo acordado',X.planB],['Confianza de la familia (1–10)',X.conf||''],['¿Por qué no menos?',X.pnm],['¿Por qué no más?',X.pnM],[],
@@ -1277,6 +1294,8 @@ view.addEventListener('input',ev=>{if(S.act!=='pci')return;const t=ev.target,X=S
  if(t.dataset.pf){X[t.dataset.pf]=t.value;save();return}
  const tr=t.closest('tr[data-q]');if(tr&&t.dataset.q){const r=X.rows[+tr.dataset.q];if(r){r[t.dataset.q]=t.value;save()}}});
 view.addEventListener('change',ev=>{if(S.act!=='pci')return;const t=ev.target,X=S.pci;const re=()=>{save();const y=scrollY;renderPci();scrollTo(0,y)};
+ if(t.dataset.pg2){X.prog=X.prog.filter(k=>k!==t.dataset.pg2);if(t.checked)X.prog.push(t.dataset.pg2);re();return}
+ if(t.dataset.pfc){X[t.dataset.pfc]=t.checked;save();return}
  if(t.dataset.pb){X.ben=X.ben.filter(k=>k!==t.dataset.pb);if(t.checked)X.ben.push(t.dataset.pb);re();return}
  if(t.dataset.pr){X[t.dataset.pr]=t.value;re()}});
 view.addEventListener('click',async ev=>{if(S.act!=='pci')return;const b=ev.target.closest('button[data-pa]');if(!b)return;const X=S.pci,k=b.dataset.pa;const re=()=>{save();const y=scrollY;renderPci();scrollTo(0,y)};
